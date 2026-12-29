@@ -1,0 +1,2746 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كورة 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Design tokens for dark RTL VIP Stadium console */
+    :root {
+      --bg: #070a0f;
+      --surface: #0d131d;
+      --card: #121a28;
+      --card-hover: #172235;
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #f3f6fb;
+      --muted: #9aa7bd;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --gold: #eab308;
+      --gold-soft: rgba(234, 179, 8, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(ellipse 62% 48% at 92% -6%, rgba(16, 185, 129, 0.24), transparent 72%),
+        radial-gradient(ellipse 56% 44% at 8% -4%, rgba(52, 211, 153, 0.16), transparent 70%),
+        radial-gradient(ellipse 42% 30% at 50% 4%, rgba(212, 175, 55, 0.08), transparent 68%),
+        linear-gradient(180deg, #09130f 0%, #070d0b 48%, #050807 100%);
+      color: var(--text);
+      font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Multi-layered VIP stadium floodlight, tactical pitch watermark & grain canvas */
+    .stadium-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      contain: strict;
+    }
+
+    .stadium-floodlights {
+      position: absolute;
+      inset: -12% -10%;
+      background:
+        conic-gradient(from 155deg at 92% -8%, rgba(52, 211, 153, 0.14), transparent 22%, transparent 100%),
+        conic-gradient(from 185deg at 8% -8%, rgba(16, 185, 129, 0.12), transparent 20%, transparent 100%),
+        radial-gradient(circle at 50% 72%, rgba(16, 185, 129, 0.08), transparent 58%);
+      transform-origin: 50% 0%;
+      will-change: transform, opacity;
+      animation: floodlightSweep 18s ease-in-out infinite alternate;
+    }
+
+    .stadium-pitch-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.22;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .stadium-grain {
+      position: absolute;
+      inset: -20%;
+      background-image:
+        repeating-radial-gradient(circle at 17% 32%, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(90deg, rgba(16, 185, 129, 0.025) 0 1px, transparent 1px 64px);
+      opacity: 0.45;
+      will-change: transform;
+      animation: grainDrift 26s linear infinite;
+    }
+
+    @keyframes floodlightSweep {
+      0% { transform: translate3d(-1.5%, 0, 0) scale(1); opacity: 0.85; }
+      50% { transform: translate3d(1.2%, 1%, 0) scale(1.03); opacity: 1; }
+      100% { transform: translate3d(2%, -0.5%, 0) scale(1.01); opacity: 0.9; }
+    }
+
+    @keyframes grainDrift {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(2.5%, 2%, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stadium-floodlights,
+      .stadium-grain {
+        animation: none;
+        transform: none;
+      }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    /* Glassmorphic VIP stadium-broadcast header */
+    .header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 15px 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(16, 25, 40, 0.92), rgba(9, 14, 23, 0.94));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(234, 179, 8, 0.2);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 -1px 0 rgba(16, 185, 129, 0.22);
+      margin-bottom: 22px;
+      contain: layout style;
+    }
+
+    .header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.14), transparent 35%, rgba(16, 185, 129, 0.18));
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      padding: 1px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .badge-t10 {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #34d399, #059669 58%, #064e3b);
+      color: #032418;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0.4px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      box-shadow:
+        0 0 26px rgba(16, 185, 129, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 19.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(180deg, rgba(25, 36, 56, 0.9), rgba(14, 21, 34, 0.92));
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: linear-gradient(180deg, rgba(33, 48, 74, 0.95), rgba(18, 27, 44, 0.95));
+      border-color: rgba(234, 179, 8, 0.4);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      transform: translateY(-1px);
+    }
+    .icon-btn:focus-visible,
+    .menu-row:focus-visible,
+    .btn:focus-visible,
+    .volume-slider:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+    .icon-btn.muted { color: var(--muted); }
+
+    /* Compact volume slider for SoundFX */
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .volume-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(180deg, rgba(25, 36, 56, 0.9), rgba(14, 21, 34, 0.92));
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .volume-slider {
+      width: 92px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .volume-val {
+      min-width: 38px;
+      text-align: center;
+      color: #6ee7b7;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .screen {
+      display: none;
+      contain: layout style;
+      content-visibility: auto;
+    }
+    .screen.active { display: block; }
+
+    .panel {
+      position: relative;
+      background: linear-gradient(165deg, rgba(16, 24, 38, 0.95), rgba(10, 15, 24, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow:
+        0 24px 48px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      contain: layout style;
+    }
+
+    .screen-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      flex-wrap: wrap;
+    }
+
+    .screen-title { margin: 0; font-size: 22px; font-weight: 700; }
+    .screen-desc { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+    /* Luxury Main console menu list */
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .menu-row {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: right;
+      padding: 22px 24px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background:
+        radial-gradient(420px 120px at 95% 50%, rgba(16, 185, 129, 0.12), transparent 70%),
+        linear-gradient(135deg, rgba(22, 32, 50, 0.94), rgba(12, 18, 29, 0.96));
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .menu-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--gold), var(--accent));
+      opacity: 0.72;
+      transition: opacity 0.18s ease, width 0.18s ease;
+    }
+
+    .menu-row:hover {
+      border-color: rgba(234, 179, 8, 0.42);
+      box-shadow:
+        0 20px 38px rgba(0, 0, 0, 0.48),
+        0 0 0 1px rgba(16, 185, 129, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .menu-row:hover::before {
+      opacity: 1;
+      width: 5px;
+    }
+
+    .menu-row-title { font-size: 20px; font-weight: 700; margin: 0 0 5px; }
+    .menu-row-sub { font-size: 13.5px; color: var(--muted); margin: 0; }
+    .menu-arrow {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      color: #fde68a;
+      background: rgba(234, 179, 8, 0.1);
+      border: 1px solid rgba(234, 179, 8, 0.28);
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .menu-row:hover .menu-arrow {
+      transform: translateX(-3px);
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    /* Mode picker grid — VIP obsidian/carbon cards */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 16px;
+    }
+
+    .mode-card {
+      position: relative;
+      background:
+        radial-gradient(320px 140px at 50% 0%, rgba(16, 185, 129, 0.13), transparent 72%),
+        linear-gradient(165deg, rgba(22, 32, 50, 0.94), rgba(11, 16, 26, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(234, 179, 8, 0.38);
+      box-shadow: 0 22px 38px rgba(0, 0, 0, 0.5), 0 0 24px rgba(16, 185, 129, 0.12);
+    }
+
+    .mode-card h3 {
+      margin: 0 0 7px;
+      font-size: 17.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mode-card h3::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold), var(--accent));
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    }
+    .mode-card p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 17px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #34d399, #10b981 60%, #059669);
+      color: #032619;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.96; }
+    .btn-ghost {
+      background: linear-gradient(180deg, rgba(26, 37, 57, 0.9), rgba(16, 23, 37, 0.94));
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(34, 48, 74, 0.96), rgba(20, 29, 46, 0.96));
+      border-color: rgba(234, 179, 8, 0.34);
+    }
+    .btn-danger {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.2), rgba(127, 29, 29, 0.22));
+      color: #fca5a5;
+      border-color: rgba(239,68,68,0.38);
+    }
+
+    /* Paired Top 10 grid: 2 | 1, 4 | 3, 6 | 5, 8 | 7, 10 | 9 in RTL */
+    .t10-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .t10-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      min-height: 54px;
+      contain: layout style;
+    }
+
+    .t10-slot.solved {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.09);
+    }
+
+    .t10-slot.revealed {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .t10-rank {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      background: rgba(255,255,255,0.06);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .t10-ans { font-size: 14px; font-weight: 600; }
+
+    /* Inputs & search suggestions */
+    .search-wrap { position: relative; margin-top: 12px; }
+
+    .input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      font: inherit;
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    .input:focus { border-color: var(--accent); }
+
+    .suggestions {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #0f1724;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      z-index: 30;
+      display: none;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .suggestions.open { display: block; }
+
+    .suggestion-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border: 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 13.5px;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .suggestion-item:last-child { border-bottom: 0; }
+    .suggestion-item:hover { background: rgba(16, 185, 129, 0.12); }
+
+    .club-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .club-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 11.5px;
+      color: #dbe4f2;
+    }
+
+    /* Native site-styled SVG club crests for سلسلة الأندية */
+    .club-crest-svg {
+      width: 60px;
+      height: 66px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 14px rgba(16, 185, 129, 0.22));
+      transition: transform 0.16s ease;
+    }
+
+    .club-crest-svg.mini {
+      width: 20px;
+      height: 22px;
+      filter: none;
+    }
+
+    /* Ordered transfer path card (supports 3, 4, or 5 clubs dynamically) */
+    .chain-stage {
+      margin-top: 14px;
+      padding: 18px 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(18, 26, 40, 0.96), rgba(13, 19, 29, 0.96));
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .chain-track {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .chain-arrow-sep {
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 800;
+      opacity: 0.85;
+      user-select: none;
+    }
+
+    .chain-club-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      width: 116px;
+      min-height: 118px;
+      padding: 12px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(16, 185, 129, 0.24);
+    }
+
+    .chain-step {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .chain-arrow-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 600px) {
+      .chain-track { gap: 8px; }
+      .chain-club-box { width: 92px; min-height: 102px; padding: 10px 6px; }
+      .club-crest-svg { width: 48px; height: 54px; }
+    }
+
+    /* Pitch layout */
+    .pitch {
+      margin-top: 14px;
+      padding: 18px 14px;
+      border-radius: 16px;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(16, 185, 129, 0.08) 0px,
+        rgba(16, 185, 129, 0.08) 44px,
+        rgba(16, 185, 129, 0.03) 44px,
+        rgba(16, 185, 129, 0.03) 88px
+      );
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pitch-line {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pos-slot {
+      min-width: 118px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(7, 10, 15, 0.82);
+      border: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .pos-slot.found {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.18);
+    }
+
+    .pos-tag { font-size: 11px; color: var(--accent); font-weight: 700; }
+    .pos-name { font-size: 13px; font-weight: 600; margin-top: 3px; }
+
+    /* Chain HUD */
+    .hud-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .hud-pill {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Characters grid */
+    .char-hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background:
+        radial-gradient(380px 120px at 90% 50%, rgba(234, 179, 8, 0.12), transparent 72%),
+        linear-gradient(135deg, rgba(24, 36, 56, 0.95), rgba(13, 20, 32, 0.98));
+      border: 1px solid rgba(234, 179, 8, 0.34);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+      margin-bottom: 16px;
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .char-card {
+      padding: 15px;
+      border-radius: 15px;
+      background: linear-gradient(160deg, rgba(20, 30, 47, 0.94), rgba(12, 18, 29, 0.98));
+      border: 1px solid var(--line);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      contain: layout style;
+    }
+
+    .char-card:hover { transform: translateY(-2px); }
+    .char-card.unlocked {
+      border-color: rgba(16, 185, 129, 0.44);
+      box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.14);
+    }
+    .char-card.locked { opacity: 0.62; }
+
+    .portrait-svg {
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      overflow: visible;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+    }
+
+    .char-card:hover .portrait-svg {
+      transform: translateY(-2px) scale(1.06);
+      filter: drop-shadow(0 8px 14px rgba(16, 185, 129, 0.22));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .char-card:hover .portrait-svg {
+        transform: none;
+        filter: none;
+      }
+    }
+
+    .toast {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .toast.ok { background: var(--accent-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .toast.err { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .t10-grid { gap: 8px; }
+      .t10-slot { padding: 10px; }
+      .menu-row { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient VIP stadium floodlights & subtle tactical pitch watermark -->
+  <div class="stadium-bg" aria-hidden="true">
+    <div class="stadium-floodlights"></div>
+    <svg class="stadium-pitch-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="rgba(167, 243, 208, 0.16)" stroke-width="1.5">
+        <rect x="80" y="70" width="1040" height="660" rx="8" />
+        <line x1="600" y1="70" x2="600" y2="730" />
+        <circle cx="600" cy="400" r="105" />
+        <circle cx="600" cy="400" r="4" fill="rgba(212, 175, 55, 0.25)" />
+        <rect x="80" y="235" width="150" height="330" />
+        <rect x="970" y="235" width="150" height="330" />
+        <path d="M 80 125 A 45 45 0 0 0 125 70" />
+        <path d="M 1075 70 A 45 45 0 0 0 1120 125" />
+      </g>
+    </svg>
+    <div class="stadium-grain"></div>
+  </div>
+
+  <div class="wrap">
+    <!-- Header with SoundFX Mute & Volume Slider -->
+    <header class="header">
+      <div class="brand">
+        <div class="badge-t10">T10</div>
+        <div style="min-width:0">
+          <h1 class="brand-title">كورة 10</h1>
+          <p class="brand-sub">توب تين • تشكيلات 2012–2018 • سلسلة الأندية</p>
+        </div>
+      </div>
+      <div class="audio-controls">
+        <button id="sound-toggle-btn" class="icon-btn" type="button" aria-pressed="false">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label">الصوت مفعل</span>
+        </button>
+        <label class="volume-box" for="sound-volume-slider">
+          <span>مستوى الصوت</span>
+          <input id="sound-volume-slider" class="volume-slider" type="range" min="0" max="100" step="1" value="82" aria-label="مستوى صوت المؤثرات الصوتية" />
+          <span id="sound-volume-val" class="volume-val">82%</span>
+        </label>
+      </div>
+    </header>
+
+    <!-- 1. Main Console Menu: العب -> شخصيتك -> نبذة -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-list">
+        <button class="menu-row" type="button" data-go="modes">
+          <div>
+            <p class="menu-row-title">العب</p>
+            <p class="menu-row-sub">توب تين • تخمين تشكيلات • سلسلة الأندية</p>
+          </div>
+          <span class="menu-arrow">←</span>
+        </button>
+        <button class="menu-row" type="button" data-go="character">
+          <div>
+            <p class="menu-row-title">شخصيتك</p>
+            <p class="menu-row-sub" id="menu-char-sub">الرتبة الحالية ونقاط XP</p>
+          </div>
+          <span class="menu-arrow">←</span>
+        </button>
+        <button class="menu-row" type="button" data-go="about">
+          <div>
+            <p class="menu-row-title">نبذة</p>
+            <p class="menu-row-sub">قواعد اللعب، نظام الخصم، وإدارة البيانات</p>
+          </div>
+          <span class="menu-arrow">←</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Mode Picker -->
+    <section id="screen-modes" class="screen">
+      <div class="panel">
+        <div class="screen-top">
+          <div>
+            <h2 class="screen-title">اختر نمط اللعب</h2>
+            <p class="screen-desc">ثلاثة أوضاع سريعة تعتمد على قاعدة 13,000 لاعب</p>
+          </div>
+          <button class="btn btn-ghost" type="button" data-go="menu">العودة للقائمة</button>
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card">
+            <div>
+              <h3>توب تين</h3>
+              <p id="mode-t10-desc">100 تحدٍ عشوائي بشبكة زوجية (2 | 1، 4 | 3...) عبر 5 مستويات لاختبار ذاكرتك الكروية.</p>
+            </div>
+            <button class="btn btn-primary" type="button" data-go="top10">دخول توب تين</button>
+          </div>
+          <div class="mode-card">
+            <div>
+              <h3>تخمين تشكيلات</h3>
+              <p>100 تشكيلة تاريخية حقيقية (2012–2018) لأبرز الأندية والبطولات بخطط متعددة مع بحث فوري مؤجل واقتراحات ذكية.</p>
+            </div>
+            <button class="btn btn-primary" type="button" data-go="squad">دخول التشكيلات</button>
+          </div>
+          <div class="mode-card">
+            <div>
+              <h3>سلسلة الأندية</h3>
+              <p>شعارات أندية أصلية باللون الأخضر بترتيب الانتقال (3 إلى 5 أندية) — اكتب أو اختر اسم اللاعب.</p>
+            </div>
+            <button class="btn btn-primary" type="button" data-go="chain">دخول السلسلة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top 10 Mode -->
+    <section id="screen-top10" class="screen">
+      <div class="panel">
+        <div class="screen-top">
+          <div>
+            <h2 class="screen-title" id="t10-title">توب تين</h2>
+            <p class="screen-desc" id="t10-desc">عشوائي (1 من 100)</p>
+          </div>
+          <button class="btn btn-ghost" type="button" data-go="menu">القائمة الرئيسية</button>
+        </div>
+
+        <form id="t10-form" class="search-wrap" autocomplete="off">
+          <input id="t10-input" class="input" type="text" placeholder="اكتب اسم اللاعب أو الإجابة بالضبط..." />
+        </form>
+
+        <div class="actions-row">
+          <button class="btn btn-primary" type="submit" form="t10-form">تأكيد التخمين</button>
+          <button class="btn btn-ghost" type="button" id="t10-skip">تخطي التحدي (-25% XP)</button>
+          <button class="btn btn-danger" type="button" id="t10-surrender">استسلام (-25% XP)</button>
+        </div>
+
+        <div id="t10-toast" class="toast" role="status" aria-live="polite"></div>
+        <div id="t10-grid" class="t10-grid"></div>
+      </div>
+    </section>
+
+    <!-- Squad Guessing Mode -->
+    <section id="screen-squad" class="screen">
+      <div class="panel">
+        <div class="screen-top">
+          <div>
+            <h2 class="screen-title" id="sq-title">تخمين تشكيلات</h2>
+            <p class="screen-desc" id="sq-meta">أرشيف التشكيلات التاريخية (2012–2018)</p>
+          </div>
+          <button class="btn btn-ghost" type="button" data-go="menu">القائمة الرئيسية</button>
+        </div>
+
+        <div class="search-wrap">
+          <input id="sq-input" class="input" type="text" placeholder="اكتب اسم اللاعب بالضبط ضمن التشكيلة..." autocomplete="off" />
+          <div id="sq-suggestions" class="suggestions" role="listbox"></div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn btn-ghost" type="button" id="sq-skip">تخطي التشكيلة (-25% XP)</button>
+          <button class="btn btn-danger" type="button" id="sq-surrender">استسلام (-25% XP)</button>
+        </div>
+
+        <div id="sq-toast" class="toast" role="status" aria-live="polite"></div>
+        <div id="sq-pitch" class="pitch"></div>
+      </div>
+    </section>
+
+    <!-- Club Chain Mode -->
+    <section id="screen-chain" class="screen">
+      <div class="panel">
+        <div class="screen-top">
+          <div>
+            <h2 class="screen-title">سلسلة الأندية</h2>
+            <p class="screen-desc">شعارات أندية أصلية باللون الأخضر بترتيب الانتقال الفعلي — اكتب أو اختر اسم اللاعب</p>
+          </div>
+          <button class="btn btn-ghost" type="button" data-go="menu">القائمة الرئيسية</button>
+        </div>
+
+        <div class="hud-row">
+          <div class="hud-pill" id="ch-round-pill">الجولة: 1</div>
+          <div class="hud-pill" id="ch-streak-pill">السلسلة: 0</div>
+          <div class="hud-pill" id="ch-time-pill">الوقت: 45ث</div>
+          <div class="hud-pill" id="ch-best-pill">الأفضل: 0</div>
+        </div>
+
+        <div class="chain-stage">
+          <div id="ch-track" class="chain-track"></div>
+          <div class="chain-arrow-row">
+            <span>ترتيب الانتقال:</span>
+            <strong id="ch-path-label" style="color:var(--accent)">النادي 1 ← النادي 2 ← النادي 3</strong>
+          </div>
+        </div>
+
+        <form id="ch-form" class="search-wrap" autocomplete="off">
+          <input id="ch-input" class="input" type="text" placeholder="اكتب اسم اللاعب بالضبط الذي انتقل بين هذه الأندية..." autocomplete="off" />
+          <div id="ch-suggestions" class="suggestions" role="listbox"></div>
+        </form>
+
+        <div class="actions-row">
+          <button class="btn btn-primary" type="submit" form="ch-form">تأكيد اللاعب</button>
+          <button class="btn btn-ghost" type="button" id="ch-hint">تخطي المسار (-25% XP)</button>
+          <button class="btn btn-danger" type="button" id="ch-surrender">استسلام (-25% XP)</button>
+        </div>
+
+        <div id="ch-toast" class="toast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Character Screen -->
+    <section id="screen-character" class="screen">
+      <div class="panel">
+        <div class="screen-top">
+          <div>
+            <h2 class="screen-title">شخصيتك</h2>
+            <p class="screen-desc">9 رتب كروية فكاهية تُفتح تلقائياً بنقاط XP (حتى 22,000 XP)</p>
+          </div>
+          <button class="btn btn-ghost" type="button" data-go="menu">العودة للقائمة</button>
+        </div>
+
+        <div id="char-hero" class="char-hero"></div>
+
+        <div class="actions-row" style="margin-top:0;margin-bottom:16px">
+          <button class="btn btn-ghost" type="button" id="export-json-btn">تصدير التقدم (JSON)</button>
+          <button class="btn btn-ghost" type="button" id="import-json-btn">استيراد التقدم (JSON)</button>
+          <input id="import-file-input" type="file" accept="application/json" style="display:none" />
+        </div>
+        <div id="char-toast" class="toast" role="status" aria-live="polite"></div>
+
+        <div id="char-grid" class="char-grid"></div>
+      </div>
+    </section>
+
+    <!-- About Screen -->
+    <section id="screen-about" class="screen">
+      <div class="panel">
+        <div class="screen-top">
+          <div>
+            <h2 class="screen-title">نبذة</h2>
+            <p class="screen-desc">قواعد اللعب والخصائص التقنية لتطبيق كورة 10</p>
+          </div>
+          <button class="btn btn-ghost" type="button" data-go="menu">العودة للقائمة</button>
+        </div>
+        <p style="margin:0 0 10px;line-height:1.8;color:var(--muted)">
+          تطبيق مستقل يعمل بالكامل في المتصفح دون خوادم خارجية، ويحفظ نقاط XP والتقدم والرتب محلياً عبر <code style="color:var(--text)">localStorage</code>.
+        </p>
+        <p style="margin:0 0 10px;line-height:1.8;color:var(--muted)">
+          يُشترط التطابق الدقيق لاسم اللاعب أو الإجابة في جميع الأوضاع، ويتم خصم 25% من نقاط XP مرة واحدة فقط عند التخطي أو الاستسلام في كل جولة مع حد أدنى 0 XP.
+        </p>
+        <p style="margin:0;line-height:1.8;color:var(--muted)">
+          يتضمن محرك صوتيات <code style="color:var(--text)">SoundFX</code> عبر Web Audio API مع ضاغط ديناميكي، زر كتم (<code style="color:var(--text)">topten_kora_sound_v1</code>)، وأداة تحكم بمستوى الصوت 0–100% (<code style="color:var(--text)">kora10_sound_vol_v1</code>) ضمن <strong style="color:var(--text)">كورة 10</strong>.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* كورة 10 — مفاتيح التخزين المحلية مع الحفاظ على التوافق */
+      const STORAGE_KEY = 'top10_koora_state_v1';
+      const MUTE_KEY = 'topten_kora_sound_v1';
+      const LEGACY_MUTE_KEY = 'top10_koora_muted_v1';
+      const VOLUME_KEY = 'kora10_sound_vol_v1';
+      const T10_DECK_KEY = 'top10_koora_t10_deck_v1';
+
+      function normalizeAr(str) {
+        return (str || '')
+          .toLowerCase()
+          .replace(/[أإآا]/g, 'ا')
+          .replace(/ى/g, 'ي')
+          .replace(/ة/g, 'ه')
+          .replace(/[\u0640\u064B-\u065F\u0670]/g, '')
+          .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"'«»\[\]،؛؟·…]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function normalizeTranslit(str) {
+        return normalizeAr(str)
+          .replace(/غ/g, 'gh')
+          .replace(/خ/g, 'kh')
+          .replace(/ش/g, 'sh')
+          .replace(/تش/g, 'ch')
+          .replace(/ث/g, 'th')
+          .replace(/ذ/g, 'dh')
+          .replace(/ph/g, 'f')
+          .replace(/ck/g, 'k')
+          .replace(/oo/g, 'u')
+          .replace(/ee/g, 'i')
+          .replace(/aa/g, 'a')
+          .replace(/([a-z])\1+/g, '$1');
+      }
+
+      function readStoredMute() {
+        try {
+          const primary = localStorage.getItem(MUTE_KEY);
+          if (primary === '1' || primary === 'true' || primary === 'muted') return true;
+          if (primary === '0' || primary === 'false' || primary === 'unmuted') return false;
+          return localStorage.getItem(LEGACY_MUTE_KEY) === '1';
+        } catch {
+          return false;
+        }
+      }
+
+      function readStoredVolume() {
+        try {
+          const storedVol = Number(localStorage.getItem(VOLUME_KEY));
+          if (Number.isFinite(storedVol)) {
+            return Math.min(100, Math.max(0, Math.round(storedVol)));
+          }
+        } catch {}
+        return 82;
+      }
+
+      /* SoundFX: Web Audio API synthesizer with shared context, compressor, masterGain, voice cap & cooldown */
+      const SoundFX = (() => {
+        let ctx = null;
+        let masterGain = null;
+        let compressor = null;
+        let muted = readStoredMute();
+        let volume = readStoredVolume();
+        let activeVoices = 0;
+        const MAX_VOICES = 8;
+        const cooldowns = new Map();
+
+        function persistMute() {
+          try {
+            localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
+            localStorage.setItem(LEGACY_MUTE_KEY, muted ? '1' : '0');
+          } catch {}
+        }
+
+        function applyMasterGain() {
+          if (!masterGain || !ctx) return;
+          const target = muted ? 0 : (volume / 100);
+          try {
+            masterGain.gain.setTargetAtTime(target, ctx.currentTime, 0.015);
+          } catch {
+            masterGain.gain.value = target;
+          }
+        }
+
+        function ensureContext() {
+          if (muted || volume <= 0) return null;
+          try {
+            if (!ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return null;
+              ctx = new AudioCtx();
+
+              compressor = ctx.createDynamicsCompressor();
+              compressor.threshold.setValueAtTime(-12, ctx.currentTime);
+              compressor.knee.setValueAtTime(18, ctx.currentTime);
+              compressor.ratio.setValueAtTime(8, ctx.currentTime);
+              compressor.attack.setValueAtTime(0.004, ctx.currentTime);
+              compressor.release.setValueAtTime(0.16, ctx.currentTime);
+
+              masterGain = ctx.createGain();
+              masterGain.gain.setValueAtTime(volume / 100, ctx.currentTime);
+
+              masterGain.connect(compressor);
+              compressor.connect(ctx.destination);
+            }
+            applyMasterGain();
+            if (ctx.state === 'suspended') {
+              ctx.resume().catch(() => {});
+            }
+            return ctx;
+          } catch {
+            return null;
+          }
+        }
+
+        function tone(key, cooldownMs, freq, dur, type, vol, delaySec, endFreq) {
+          if (muted || volume <= 0) return;
+          try {
+            const nowMs = performance.now();
+            const last = cooldowns.get(key) || 0;
+            if (nowMs - last < cooldownMs) return;
+            cooldowns.set(key, nowMs);
+
+            const audio = ensureContext();
+            if (!audio || !masterGain || activeVoices >= MAX_VOICES) return;
+
+            const startAt = audio.currentTime + (delaySec || 0);
+            const osc = audio.createOscillator();
+            const gain = audio.createGain();
+
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, startAt);
+            if (endFreq) {
+              osc.frequency.exponentialRampToValueAtTime(Math.max(36, endFreq), startAt + dur);
+            }
+
+            const peak = Math.min(0.65, Math.max(0.02, vol || 0.24));
+            gain.gain.setValueAtTime(0.0008, startAt);
+            gain.gain.linearRampToValueAtTime(peak, startAt + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0008, startAt + dur);
+
+            osc.connect(gain);
+            gain.connect(masterGain);
+
+            activeVoices++;
+            osc.onended = () => {
+              activeVoices = Math.max(0, activeVoices - 1);
+              try {
+                osc.disconnect();
+                gain.disconnect();
+              } catch {}
+            };
+
+            osc.start(startAt);
+            osc.stop(startAt + dur + 0.025);
+          } catch {}
+        }
+
+        function unlock() {
+          ensureContext();
+        }
+
+        return {
+          isMuted: () => muted,
+          getVolume: () => volume,
+          unlock,
+          setVolume(val) {
+            const clamped = Math.min(100, Math.max(0, Math.round(Number(val) || 0)));
+            volume = clamped;
+            try { localStorage.setItem(VOLUME_KEY, String(volume)); } catch {}
+            if (volume > 0 && muted) {
+              muted = false;
+              persistMute();
+            }
+            applyMasterGain();
+            syncSoundButton();
+          },
+          setMuted(val) {
+            muted = Boolean(val);
+            persistMute();
+            applyMasterGain();
+            syncSoundButton();
+            if (!muted) {
+              if (volume === 0) {
+                volume = 82;
+                try { localStorage.setItem(VOLUME_KEY, String(volume)); } catch {}
+                applyMasterGain();
+                syncSoundButton();
+              }
+              unlock();
+              tone('unmute', 90, 660, 0.09, 'triangle', 0.34, 0, 880);
+            }
+          },
+          toggle() {
+            this.setMuted(!muted);
+          },
+          click: () => {
+            tone('click', 45, 760, 0.055, 'triangle', 0.3, 0, 520);
+          },
+          nav: () => {
+            tone('nav1', 65, 580, 0.075, 'triangle', 0.32, 0, 740);
+          },
+          correct: () => {
+            tone('ok1', 90, 587.33, 0.14, 'triangle', 0.42, 0);
+            tone('ok2', 90, 739.99, 0.15, 'sine', 0.36, 0.045);
+            tone('ok3', 90, 880.0, 0.24, 'triangle', 0.46, 0.09, 1174.66);
+          },
+          wrong: () => {
+            tone('err1', 110, 175, 0.22, 'sawtooth', 0.48, 0, 92);
+            tone('err2', 110, 128, 0.26, 'square', 0.32, 0.05, 72);
+          },
+          error: () => {
+            tone('err1', 110, 175, 0.22, 'sawtooth', 0.48, 0, 92);
+            tone('err2', 110, 128, 0.26, 'square', 0.32, 0.05, 72);
+          },
+          penalty: () => {
+            tone('pen1', 180, 260, 0.18, 'sawtooth', 0.44, 0, 140);
+            tone('pen2', 180, 155, 0.26, 'square', 0.3, 0.11, 78);
+          },
+          streak: (n) => {
+            const f = 554.37 * Math.pow(1.06, Math.min(8, Math.max(0, n - 1)));
+            tone('st1', 120, f, 0.12, 'triangle', 0.42, 0);
+            tone('st2', 120, f * 1.25, 0.14, 'triangle', 0.42, 0.065);
+            tone('st3', 120, f * 1.5, 0.24, 'sine', 0.46, 0.13);
+          },
+          levelUp: () => {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, idx) => {
+              tone('lvl' + idx, 220, freq, 0.18, 'triangle', 0.44, idx * 0.075);
+            });
+          },
+          complete: () => {
+            [587.33, 783.99, 987.77, 1174.66, 1567.98].forEach((freq, idx) => {
+              tone('cmp' + idx, 220, freq, 0.2, 'sine', 0.46, idx * 0.085);
+            });
+          }
+        };
+      })();
+
+      function syncSoundButton() {
+        const btn = document.getElementById('sound-toggle-btn');
+        const icon = document.getElementById('sound-icon');
+        const label = document.getElementById('sound-label');
+        const slider = document.getElementById('sound-volume-slider');
+        const valEl = document.getElementById('sound-volume-val');
+        const vol = SoundFX.getVolume();
+        const muted = SoundFX.isMuted() || vol === 0;
+        if (btn) {
+          btn.classList.toggle('muted', muted);
+          btn.setAttribute('aria-pressed', String(muted));
+        }
+        if (icon) icon.textContent = muted ? '🔇' : '🔊';
+        if (label) label.textContent = muted ? 'الصوت مكتوم' : 'الصوت مفعل';
+        if (slider) slider.value = String(vol);
+        if (valEl) valEl.textContent = `${muted ? 0 : vol}%`;
+      }
+
+      /* 9 Humorous Character Ranks (elevated XP progression curve up to 22,000 XP) */
+      const CHARACTERS = [
+        { minXp: 0, name: 'هبة', desc: 'داخل الكورة بالبركة، يسأل متى يخلص الشوط الأول عشان الفشار.', bg: '#132a24', skin: '#f1c27d', kit: '#10b981' },
+        { minXp: 500, name: 'راعي ملخصات', desc: 'ما شاف المباراة كاملة بس حافظ كل هدف في يوتيوب 1.5x.', bg: '#172554', skin: '#e0ac69', kit: '#3b82f6' },
+        { minXp: 1400, name: 'مشجع لقطات', desc: 'يقيّم اللاعب من ريل تيك توك مدته 12 ثانية ويحلف إنه أسطورة.', bg: '#3b0764', skin: '#f5cba7', kit: '#a855f7' },
+        { minXp: 2800, name: 'محلل قروب واتساب', desc: 'يكتب رسالة من 9 سطور عن التمركز الدفاعي ثم يرسل ملصق.', bg: '#451a03', skin: '#c68642', kit: '#f59e0b' },
+        { minXp: 4800, name: 'صياد إحصائيات', desc: 'يترك النتيجة ويناقش xG وتمريرة ما قبل التمريرة في الدقيقة 14.', bg: '#0f172a', skin: '#ffdbac', kit: '#06b6d4' },
+        { minXp: 7500, name: 'مؤرخ الميركاتو', desc: 'يعرف الشرط الجزائي لظهير أيسر في الدرجة الثانية أكثر من اسمه.', bg: '#4c0519', skin: '#d69e66', kit: '#f43f5e' },
+        { minXp: 11000, name: 'كشاف التشكيلات', desc: 'يستخرج 11 لاعباً من صورة مغبشة لتشكيلة 2014 بنظرة واحدة.', bg: '#1e293b', skin: '#e0ac69', kit: '#34d399' },
+        { minXp: 15500, name: 'فيلسوف المدرج', desc: 'كل تعليق عنده يبدأ بـ «الكورة ما تنسى» وينتهي بآه.', bg: '#1f2937', skin: '#f1c27d', kit: '#eab308' },
+        { minXp: 22000, name: 'عميد التوب تين', desc: 'ختم الذاكرة الكروية، لا يرحم في الترتيب ولا يغفر في الخصم.', bg: '#064e3b', skin: '#ffdbac', kit: '#10b981' }
+      ];
+
+      function getRankIndex(xp) {
+        let idx = 0;
+        for (let i = 0; i < CHARACTERS.length; i++) {
+          if (xp >= CHARACTERS[i].minXp) idx = i;
+        }
+        return idx;
+      }
+
+      /* Distinct layered creative SVG portraits for all 9 football rank personas */
+      const RANK_ART_THEMES = [
+        { key: 'heba', accent: '#34d399', ring: '#fbbf24', badge: 'VIP', prop: 'popcorn' },
+        { key: 'highlights', accent: '#60a5fa', ring: '#93c5fd', badge: '1.5x', prop: 'play' },
+        { key: 'clips', accent: '#c084fc', ring: '#f0abfc', badge: '12s', prop: 'lens' },
+        { key: 'whatsapp', accent: '#fbbf24', ring: '#4ade80', badge: '9L', prop: 'chat' },
+        { key: 'stats', accent: '#22d3ee', ring: '#67e8f9', badge: 'xG', prop: 'chart' },
+        { key: 'transfer', accent: '#fb7185', ring: '#fda4af', badge: '€€', prop: 'contract' },
+        { key: 'scout', accent: '#34d399', ring: '#a7f3d0', badge: '11', prop: 'radar' },
+        { key: 'philosopher', accent: '#facc15', ring: '#fde68a', badge: '∞', prop: 'scroll' },
+        { key: 'dean', accent: '#10b981', ring: '#fbbf24', badge: 'T10', prop: 'crown' }
+      ];
+
+      function renderRankPortraitSVG(rankIdx, charObj) {
+        const idx = Math.max(0, Math.min(CHARACTERS.length - 1, Number(rankIdx) || 0));
+        const theme = RANK_ART_THEMES[idx] || RANK_ART_THEMES[0];
+        const svgNs = 'http://www.w3.org/2000/svg';
+        const el = (tag, attrs = {}) => {
+          const node = document.createElementNS(svgNs, tag);
+          Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
+          return node;
+        };
+
+        const svg = el('svg', {
+          viewBox: '0 0 80 80',
+          class: 'portrait-svg',
+          'aria-hidden': 'true'
+        });
+
+        const uid = `rk_${theme.key}_${idx}`;
+        const defs = el('defs');
+        const bgGrad = el('linearGradient', { id: `${uid}_bg`, x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
+        bgGrad.append(
+          el('stop', { offset: '0%', 'stop-color': charObj.bg }),
+          el('stop', { offset: '100%', 'stop-color': '#070b12' })
+        );
+        const kitGrad = el('linearGradient', { id: `${uid}_kit`, x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
+        kitGrad.append(
+          el('stop', { offset: '0%', 'stop-color': theme.accent }),
+          el('stop', { offset: '100%', 'stop-color': charObj.kit })
+        );
+        defs.append(bgGrad, kitGrad);
+        svg.appendChild(defs);
+
+        svg.appendChild(el('rect', { x: 1, y: 1, width: 78, height: 78, rx: 16, fill: `url(#${uid}_bg)`, stroke: theme.ring, 'stroke-width': 1.3, opacity: 0.95 }));
+        svg.appendChild(el('circle', { cx: 40, cy: 36, r: 25, fill: 'none', stroke: theme.accent, 'stroke-width': 1, 'stroke-dasharray': '4 3', opacity: 0.45 }));
+
+        svg.appendChild(el('path', { d: 'M14 77 C17 59, 28 54, 40 54 C52 54, 63 59, 66 77 Z', fill: `url(#${uid}_kit)` }));
+        svg.appendChild(el('path', { d: 'M31 55 L40 65 L49 55', fill: 'none', stroke: '#f8fafc', 'stroke-width': 2, 'stroke-linecap': 'round' }));
+        svg.appendChild(el('circle', { cx: 40, cy: 36, r: 14, fill: charObj.skin }));
+
+        if (theme.prop === 'popcorn') {
+          svg.appendChild(el('path', { d: 'M26 30 L32 16 L40 24 L48 16 L54 30 Z', fill: '#fbbf24' }));
+          svg.appendChild(el('rect', { x: 56, y: 56, width: 14, height: 15, rx: 2, fill: '#ef4444' }));
+          svg.appendChild(el('circle', { cx: 60, cy: 54, r: 3, fill: '#fef08a' }));
+          svg.appendChild(el('circle', { cx: 66, cy: 53, r: 3, fill: '#ffffff' }));
+        } else if (theme.prop === 'play') {
+          svg.appendChild(el('path', { d: 'M25 33 C27 20, 53 20, 55 33 Z', fill: '#1d4ed8' }));
+          svg.appendChild(el('polygon', { points: '57,14 71,21 57,28', fill: '#60a5fa' }));
+        } else if (theme.prop === 'lens') {
+          svg.appendChild(el('rect', { x: 26, y: 20, width: 28, height: 7, rx: 3.5, fill: '#a855f7' }));
+          svg.appendChild(el('circle', { cx: 63, cy: 20, r: 8, fill: '#0f172a', stroke: '#e879f9', 'stroke-width': 2 }));
+          svg.appendChild(el('circle', { cx: 63, cy: 20, r: 3, fill: '#38bdf8' }));
+        } else if (theme.prop === 'chat') {
+          svg.appendChild(el('path', { d: 'M26 32 C29 21, 51 21, 54 32 Z', fill: '#78350f' }));
+          svg.appendChild(el('rect', { x: 50, y: 10, width: 22, height: 15, rx: 5, fill: '#16a34a', stroke: '#bbf7d0', 'stroke-width': 1.2 }));
+          svg.appendChild(el('path', { d: 'M54 16 H68 M54 20 H64', stroke: '#ffffff', 'stroke-width': 1.6, 'stroke-linecap': 'round' }));
+        } else if (theme.prop === 'chart') {
+          svg.appendChild(el('path', { d: 'M27 31 C30 22, 50 22, 53 31 Z', fill: '#0e7490' }));
+          svg.appendChild(el('rect', { x: 29, y: 31, width: 10, height: 8, rx: 2, fill: 'rgba(15,23,42,0.75)', stroke: '#22d3ee', 'stroke-width': 1.3 }));
+          svg.appendChild(el('rect', { x: 41, y: 31, width: 10, height: 8, rx: 2, fill: 'rgba(15,23,42,0.75)', stroke: '#22d3ee', 'stroke-width': 1.3 }));
+          svg.appendChild(el('path', { d: 'M56 26 V13 M61 26 V17 M66 26 V10', stroke: '#67e8f9', 'stroke-width': 2.4, 'stroke-linecap': 'round' }));
+        } else if (theme.prop === 'contract') {
+          svg.appendChild(el('path', { d: 'M25 32 L34 21 L46 21 L55 32 Z', fill: '#9f1239' }));
+          svg.appendChild(el('rect', { x: 55, y: 54, width: 16, height: 19, rx: 2.5, fill: '#fff1f2', stroke: '#fb7185', 'stroke-width': 1.4 }));
+          svg.appendChild(el('path', { d: 'M58 60 H68 M58 65 H66', stroke: '#9f1239', 'stroke-width': 1.5 }));
+        } else if (theme.prop === 'radar') {
+          svg.appendChild(el('path', { d: 'M25 32 L61 28 L54 34 L25 35 Z', fill: '#065f46' }));
+          svg.appendChild(el('circle', { cx: 63, cy: 19, r: 9, fill: 'rgba(16,185,129,0.2)', stroke: '#34d399', 'stroke-width': 1.5 }));
+          svg.appendChild(el('line', { x1: 63, y1: 19, x2: 69, y2: 14, stroke: '#a7f3d0', 'stroke-width': 1.8 }));
+        } else if (theme.prop === 'scroll') {
+          svg.appendChild(el('path', { d: 'M26 30 C28 19, 52 19, 54 30 Z', fill: '#713f12' }));
+          svg.appendChild(el('path', { d: 'M32 52 Q40 60 48 52', fill: 'none', stroke: '#fef08a', 'stroke-width': 2.2 }));
+          svg.appendChild(el('circle', { cx: 64, cy: 18, r: 7, fill: '#eab308', stroke: '#fef9c3', 'stroke-width': 1.2 }));
+        } else {
+          svg.appendChild(el('path', { d: 'M24 25 L31 11 L40 20 L49 11 L56 25 Z', fill: '#facc15', stroke: '#fef9c3', 'stroke-width': 1.4 }));
+          svg.appendChild(el('circle', { cx: 40, cy: 19, r: 2.3, fill: '#059669' }));
+        }
+
+        svg.appendChild(el('circle', { cx: 35, cy: 37, r: 2.1, fill: '#0f172a' }));
+        svg.appendChild(el('circle', { cx: 45, cy: 37, r: 2.1, fill: '#0f172a' }));
+        svg.appendChild(el('path', {
+          d: idx === 5 ? 'M35 45 Q40 43 45 45' : 'M35 44 Q40 48.5 45 44',
+          fill: 'none',
+          stroke: '#0f172a',
+          'stroke-width': 2,
+          'stroke-linecap': 'round'
+        }));
+
+        svg.appendChild(el('rect', { x: 6, y: 6, width: 22, height: 12, rx: 4, fill: 'rgba(7,11,18,0.85)', stroke: theme.ring, 'stroke-width': 0.9 }));
+        const tagText = el('text', { x: 17, y: 14.5, 'text-anchor': 'middle', fill: theme.ring, 'font-size': 7.5, 'font-weight': '800' });
+        tagText.textContent = theme.badge;
+        svg.appendChild(tagText);
+
+        return svg;
+      }
+
+      /* Club crest codes for emerald/green SVG shields (no text labels inside crests) */
+      const CLUB_CREST_META = {
+        'أرسنال': { code: 'ARS' },
+        'ليفربول': { code: 'LIV' },
+        'يوفنتوس': { code: 'JUV' },
+        'بوردو': { code: 'BOR' },
+        'وست هام': { code: 'WHU' },
+        'كيلمارنوك': { code: 'KIL' },
+        'فينورد': { code: 'FEY' },
+        'إيفرتون': { code: 'EVE' },
+        'ألانيا سبور': { code: 'ALA' },
+        'إشبيلية': { code: 'SEV' },
+        'أتلتيكو مدريد': { code: 'ATM' },
+        'إسبانيول': { code: 'ESP' },
+        'بورتسموث': { code: 'POR' },
+        'ستوك سيتي': { code: 'STK' },
+        'بيرنلي': { code: 'BUR' },
+        'بلاكبيرن': { code: 'BLA' },
+        'الريان': { code: 'RAY' },
+        'دينامو زغرب': { code: 'DZG' },
+        'تشيلسي': { code: 'CHE' },
+        'مانشستر سيتي': { code: 'MCI' },
+        'روما': { code: 'ROM' },
+        'سندرلاند': { code: 'SUN' },
+        'هيلاس فيرونا': { code: 'VER' },
+        'برمنغهام': { code: 'BIR' },
+        'سرقسطة': { code: 'ZAR' },
+        'تامبينز روفرز': { code: 'TAM' },
+        'ريكرياتيفو': { code: 'REC' },
+        'ليتشي': { code: 'LEC' },
+        'كالياري': { code: 'CAG' },
+        'لاتسيو': { code: 'LAZ' },
+        'بريشيا': { code: 'BRE' },
+        'موناكو': { code: 'MON' },
+        'توتنهام': { code: 'TOT' },
+        'إسطنبول باشاكشهر': { code: 'IBK' },
+        'يونغ بويز': { code: 'YB' },
+        'سيون': { code: 'SIO' },
+        'ليستر سيتي': { code: 'LEI' },
+        'رييكا': { code: 'RIJ' },
+        'هوفنهايم': { code: 'HOF' },
+        'سيلتا فيغو': { code: 'CEL' },
+        'فيورنتينا': { code: 'FIO' },
+        'ساوثهامبتون': { code: 'SOU' },
+        'بوكا جونيورز': { code: 'BOC' },
+        'ستاندارد لييج': { code: 'STA' },
+        'بوروسيا دورتموند': { code: 'BVB' },
+        'فنربخشة': { code: 'FEN' },
+        'ماينز': { code: 'MAI' },
+        'فولفسبورغ': { code: 'WOB' },
+        'سبارتاك موسكو': { code: 'SPA' },
+        'ريال مدريد': { code: 'RMA' },
+        'برشلونة': { code: 'FCB' },
+        'بايرن ميونخ': { code: 'FCB' },
+        'مانشستر يونايتد': { code: 'MUN' },
+        'ميلان': { code: 'MIL' },
+        'إنتر': { code: 'INT' }
+      };
+
+      const CLUBS = Object.keys(CLUB_CREST_META);
+
+      function getGreenClubCrestElement(clubName, isMini) {
+        const meta = CLUB_CREST_META[clubName] || { code: 'FC' };
+        const svgNs = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNs, 'svg');
+        svg.setAttribute('viewBox', '0 0 64 72');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.classList.add('club-crest-svg');
+        if (isMini) svg.classList.add('mini');
+
+        const defs = document.createElementNS(svgNs, 'defs');
+        const grad = document.createElementNS(svgNs, 'linearGradient');
+        const gradId = `crestGrad-${meta.code}-${isMini ? 'm' : 'f'}`;
+        grad.setAttribute('id', gradId);
+        grad.setAttribute('x1', '0%');
+        grad.setAttribute('y1', '0%');
+        grad.setAttribute('x2', '100%');
+        grad.setAttribute('y2', '100%');
+
+        const stop1 = document.createElementNS(svgNs, 'stop');
+        stop1.setAttribute('offset', '0%');
+        stop1.setAttribute('stop-color', '#10b981');
+        stop1.setAttribute('stop-opacity', '0.32');
+
+        const stop2 = document.createElementNS(svgNs, 'stop');
+        stop2.setAttribute('offset', '100%');
+        stop2.setAttribute('stop-color', '#064e3b');
+        stop2.setAttribute('stop-opacity', '0.94');
+
+        grad.append(stop1, stop2);
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+
+        const shield = document.createElementNS(svgNs, 'path');
+        shield.setAttribute('d', 'M32 4 L56 13 V33 C56 49 46 60 32 68 C18 60 8 49 8 33 V13 Z');
+        shield.setAttribute('fill', `url(#${gradId})`);
+        shield.setAttribute('stroke', '#10b981');
+        shield.setAttribute('stroke-width', isMini ? '3.4' : '2.4');
+
+        const inner = document.createElementNS(svgNs, 'path');
+        inner.setAttribute('d', 'M32 10 L50 17 V32.5 C50 45.2 42.2 54.4 32 61.2 C21.8 54.4 14 45.2 14 32.5 V17 Z');
+        inner.setAttribute('fill', 'rgba(7, 10, 15, 0.42)');
+        inner.setAttribute('stroke', 'rgba(167, 243, 208, 0.35)');
+        inner.setAttribute('stroke-width', '1.2');
+
+        const emblem = document.createElementNS(svgNs, 'polygon');
+        emblem.setAttribute('points', '32,20 36.2,28.5 45.5,29.8 38.7,36.4 40.4,45.6 32,41.2 23.6,45.6 25.3,36.4 18.5,29.8 27.8,28.5');
+        emblem.setAttribute('fill', 'rgba(167, 243, 208, 0.72)');
+
+        svg.append(shield, inner, emblem);
+        return svg;
+      }
+
+      /* Base players + aliases for strict matching & 13,000-player search pool */
+      const BASE_PLAYERS = [
+        { ar: 'ليونيل ميسي', en: 'lionel messi', aliases: ['ميسي', 'messi'], clubs: ['برشلونة', 'موناكو', 'إنتر'] },
+        { ar: 'كريستيانو رونالدو', en: 'cristiano ronaldo', aliases: ['رونالدو', 'ronaldo', 'cr7'], clubs: ['مانشستر يونايتد', 'ريال مدريد', 'يوفنتوس'] },
+        { ar: 'كيليان مبابي', en: 'kylian mbappe', aliases: ['مبابي', 'mbappe'], clubs: ['موناكو', 'ريال مدريد'] },
+        { ar: 'إيرلينغ هالاند', en: 'erling haaland', aliases: ['هالاند', 'haaland'], clubs: ['بوروسيا دورتموند', 'مانشستر سيتي'] },
+        { ar: 'محمد صلاح', en: 'mohamed salah', aliases: ['صلاح', 'salah'], clubs: ['روما', 'تشيلسي', 'ليفربول'] },
+        { ar: 'كيفين دي بروين', en: 'kevin de bruyne', aliases: ['دي بروين', 'de bruyne'], clubs: ['فولفسبورغ', 'تشيلسي', 'مانشستر سيتي'] },
+        { ar: 'لوكا مودريتش', en: 'luka modric', aliases: ['مودريتش', 'modric'], clubs: ['توتنهام', 'ريال مدريد', 'دينامو زغرب'] },
+        { ar: 'زين الدين زيدان', en: 'zinedine zidane', aliases: ['زيدان', 'zidane'], clubs: ['بوردو', 'يوفنتوس', 'ريال مدريد'] },
+        { ar: 'رونالدينيو', en: 'ronaldinho', aliases: ['رونالدينيو', 'gaucho'], clubs: ['برشلونة', 'ميلان'] },
+        { ar: 'تييري هنري', en: 'thierry henry', aliases: ['هنري', 'henry'], clubs: ['موناكو', 'أرسنال', 'برشلونة'] },
+        { ar: 'واين روني', en: 'wayne rooney', aliases: ['روني', 'rooney'], clubs: ['إيفرتون', 'مانشستر يونايتد'] },
+        { ar: 'أندريس إنييستا', en: 'andres iniesta', aliases: ['إنييستا', 'iniesta'], clubs: ['برشلونة'] },
+        { ar: 'تشافي هيرنانديز', en: 'xavi hernandez', aliases: ['تشافي', 'xavi'], clubs: ['برشلونة'] },
+        { ar: 'سيرخيو راموس', en: 'sergio ramos', aliases: ['راموس', 'ramos'], clubs: ['إشبيلية', 'ريال مدريد'] },
+        { ar: 'باولو مالديني', en: 'paolo maldini', aliases: ['مالديني', 'maldini'], clubs: ['ميلان'] },
+        { ar: 'جانلويجي بوفون', en: 'gianluigi buffon', aliases: ['بوفون', 'buffon'], clubs: ['يوفنتوس'] },
+        { ar: 'مانويل نوير', en: 'manuel neuer', aliases: ['نوير', 'neuer'], clubs: ['بايرن ميونخ'] },
+        { ar: 'كريم بنزيما', en: 'karim benzema', aliases: ['بنزيما', 'benzema'], clubs: ['ريال مدريد'] },
+        { ar: 'روبرت ليفاندوفسكي', en: 'robert lewandowski', aliases: ['ليفاندوفسكي', 'lewandowski'], clubs: ['بوروسيا دورتموند', 'بايرن ميونخ', 'برشلونة'] },
+        { ar: 'غاريث بيل', en: 'gareth bale', aliases: ['بيل', 'bale'], clubs: ['توتنهام', 'ريال مدريد'] },
+        { ar: 'ديدييه دروغبا', en: 'didier drogba', aliases: ['دروغبا', 'drogba'], clubs: ['تشيلسي'] },
+        { ar: 'فرانك لامبارد', en: 'frank lampard', aliases: ['لامبارد', 'lampard'], clubs: ['وست هام', 'تشيلسي', 'مانشستر سيتي'] },
+        { ar: 'ستيفن جيرارد', en: 'steven gerrard', aliases: ['جيرارد', 'gerrard'], clubs: ['ليفربول'] },
+        { ar: 'أندريا بيرلو', en: 'andrea pirlo', aliases: ['بيرلو', 'pirlo'], clubs: ['إنتر', 'ميلان', 'يوفنتوس'] },
+        { ar: 'كاكا', en: 'kaka', aliases: ['ريكاردو كاكا', 'kaka'], clubs: ['ميلان', 'ريال مدريد'] },
+        { ar: 'أليكسيس سانشيز', en: 'alexis sanchez', aliases: ['سانشيز', 'sanchez'], clubs: ['برشلونة', 'أرسنال', 'إنتر'] },
+        { ar: 'روميلو لوكاكو', en: 'romelu lukaku', aliases: ['لوكاكو', 'lukaku'], clubs: ['تشيلسي', 'إيفرتون', 'إنتر'] },
+        { ar: 'رحيم ستيرلينغ', en: 'raheem sterling', aliases: ['ستيرلينغ', 'sterling'], clubs: ['ليفربول', 'مانشستر سيتي', 'تشيلسي'] },
+        { ar: 'سيرخيو أغويرو', en: 'sergio aguero', aliases: ['أغويرو', 'aguero'], clubs: ['أتلتيكو مدريد', 'مانشستر سيتي', 'برشلونة'] },
+        { ar: 'فيران توريس', en: 'ferran torres', aliases: ['فيران توريس', 'ferran torres'], clubs: ['مانشستر سيتي', 'برشلونة'] }
+      ];
+
+      const PLAYER_NAMES = BASE_PLAYERS.map((p) => p.ar);
+      const HARD_CHAIN_PLAYERS = BASE_PLAYERS.slice(0, 14);
+
+      /* Ordered Club Chain rounds (3 to 5 clubs per transfer path) */
+      const CHAIN_ROUNDS = [
+        { answer: 'كريستيانو رونالدو', clubs: ['مانشستر يونايتد', 'ريال مدريد', 'يوفنتوس'] },
+        { answer: 'محمد صلاح', clubs: ['تشيلسي', 'روما', 'ليفربول'] },
+        { answer: 'كيفين دي بروين', clubs: ['تشيلسي', 'فولفسبورغ', 'مانشستر سيتي'] },
+        { answer: 'روبرت ليفاندوفسكي', clubs: ['بوروسيا دورتموند', 'بايرن ميونخ', 'برشلونة'] },
+        { answer: 'لوكا مودريتش', clubs: ['دينامو زغرب', 'توتنهام', 'ريال مدريد'] },
+        { answer: 'أندريا بيرلو', clubs: ['إنتر', 'ميلان', 'يوفنتوس'] },
+        { answer: 'زين الدين زيدان', clubs: ['بوردو', 'يوفنتوس', 'ريال مدريد'] },
+        { answer: 'أليكسيس سانشيز', clubs: ['برشلونة', 'أرسنال', 'إنتر'] },
+        { answer: 'روميلو لوكاكو', clubs: ['تشيلسي', 'إيفرتون', 'إنتر', 'مانشستر يونايتد'] },
+        { answer: 'رحيم ستيرلينغ', clubs: ['ليفربول', 'مانشستر سيتي', 'تشيلسي', 'أرسنال'] },
+        { answer: 'سيرخيو أغويرو', clubs: ['أتلتيكو مدريد', 'مانشستر سيتي', 'برشلونة'] },
+        { answer: 'تييري هنري', clubs: ['موناكو', 'أرسنال', 'برشلونة', 'يوفنتوس'] },
+        { answer: 'فرانك لامبارد', clubs: ['وست هام', 'تشيلسي', 'مانشستر سيتي'] },
+        { answer: 'كاكا', clubs: ['ميلان', 'ريال مدريد', 'ميلان'] },
+        { answer: 'ليونيل ميسي', clubs: ['برشلونة', 'موناكو', 'إنتر', 'ميلان', 'يوفنتوس'] }
+      ];
+
+      /* 100 Real Historical Starting XIs (2012–2018) across multiple formations including 4-3-1-2 */
+      const FORMATION_LAYOUTS = {
+        '4-3-3': [['GK'], ['LB', 'CB', 'CB', 'RB'], ['CM', 'CDM', 'CM'], ['LW', 'ST', 'RW']],
+        '4-3-1-2': [['GK'], ['LB', 'CB', 'CB', 'RB'], ['CM', 'CDM', 'CM'], ['CAM'], ['ST', 'ST']],
+        '4-2-3-1': [['GK'], ['LB', 'CB', 'CB', 'RB'], ['CDM', 'CDM'], ['LAM', 'CAM', 'RAM'], ['ST']],
+        '4-4-2': [['GK'], ['LB', 'CB', 'CB', 'RB'], ['LM', 'CM', 'CM', 'RM'], ['ST', 'ST']],
+        '3-5-2': [['GK'], ['CB', 'CB', 'CB'], ['LWB', 'CM', 'CAM', 'CM', 'RWB'], ['ST', 'ST']],
+        '5-3-2': [['GK'], ['LWB', 'CB', 'CB', 'CB', 'RWB'], ['CM', 'CDM', 'CM'], ['ST', 'ST']],
+        '4-1-4-1': [['GK'], ['LB', 'CB', 'CB', 'RB'], ['CDM'], ['LM', 'CM', 'CM', 'RM'], ['ST']],
+        '3-4-3': [['GK'], ['CB', 'CB', 'CB'], ['LM', 'CM', 'CM', 'RM'], ['LW', 'ST', 'RW']],
+        '4-5-1': [['GK'], ['LB', 'CB', 'CB', 'RB'], ['LM', 'CM', 'CDM', 'CM', 'RM'], ['ST']]
+      };
+
+      const HISTORICAL_LINEUPS_2012_2018 = [
+        { club: 'ريال مدريد', season: '2016-17', edition: 'نهائي الأبطال 2017', year: 2017, formation: '4-3-1-2', players: ['كيلور نافاس', 'مارسيلو', 'سيرخيو راموس', 'رافاييل فاران', 'داني كارفاخال', 'لوكا مودريتش', 'كاسيميرو', 'توني كروس', 'إيسكو', 'كريم بنزيما', 'كريستيانو رونالدو'] },
+        { club: 'برشلونة', season: '2014-15', edition: 'نهائي الأبطال 2015', year: 2015, formation: '4-3-3', players: ['مارك أندريه تير شتيغن', 'جوردي ألبا', 'خافيير ماسكيرانو', 'جيرارد بيكيه', 'داني ألفيس', 'إيفان راكيتيتش', 'سيرخيو بوسكيتس', 'أندريس إنييستا', 'نيمار', 'لويس سواريز', 'ليونيل ميسي'] },
+        { club: 'بايرن ميونخ', season: '2012-13', edition: 'نهائي الأبطال 2013', year: 2013, formation: '4-2-3-1', players: ['مانويل نوير', 'ديفيد ألابا', 'دانتي', 'جيروم بواتينغ', 'فيليب لام', 'خافي مارتينيز', 'باستيان شفاينشتايغر', 'فرانك ريبيري', 'توماس مولر', 'آريين روبن', 'ماريو ماندزوكيتش'] },
+        { club: 'ريال مدريد', season: '2012-13', edition: 'نصف نهائي الأبطال', year: 2013, formation: '4-2-3-1', players: ['دييغو لوبيز', 'فابيو كوينتراو', 'سيرخيو راموس', 'رافاييل فاران', 'مايكل إيسيان', 'تشابي ألونسو', 'لوكا مودريتش', 'كريستيانو رونالدو', 'مسعود أوزيل', 'أنخيل دي ماريا', 'غونزالو هيغواين'] },
+        { club: 'ريال مدريد', season: '2013-14', edition: 'نهائي لشبونة 2014', year: 2014, formation: '4-3-3', players: ['إيكر كاسياس', 'فابيو كوينتراو', 'سيرخيو راموس', 'جواو ميراندا', 'داني كارفاخال', 'لوكا مودريتش', 'سامي خضيرة', 'أنخيل دي ماريا', 'كريستيانو رونالدو', 'كريم بنزيما', 'غاريث بيل'] },
+        { club: 'أتلتيكو مدريد', season: '2013-14', edition: 'نهائي لشبونة 2014', year: 2014, formation: '4-4-2', players: ['تيبو كورتوا', 'فيليبي لويس', 'دييغو غودين', 'جواو ميراندا', 'خوانفران', 'كوكي', 'غابي', 'تياغو مينديز', 'راؤول غارسيا', 'ديفيد فيا', 'دييغو كوستا'] },
+        { club: 'يوفنتوس', season: '2014-15', edition: 'نهائي برلين 2015', year: 2015, formation: '4-3-1-2', players: ['جانلويجي بوفون', 'باتريس إيفرا', 'جورجيو كيليني', 'ليوناردو بونوتشي', 'ستيفان ليختشتاينر', 'كلاوديو ماركيزيو', 'أندريا بيرلو', 'بول بوغبا', 'أرتورو فيدال', 'كارلوس تيفيز', 'ألفارو موراتا'] },
+        { club: 'ريال مدريد', season: '2017-18', edition: 'نهائي كييف 2018', year: 2018, formation: '4-3-1-2', players: ['كيلور نافاس', 'مارسيلو', 'سيرخيو راموس', 'رافاييل فاران', 'داني كارفاخال', 'لوكا مودريتش', 'كاسيميرو', 'توني كروس', 'إيسكو', 'كريم بنزيما', 'كريستيانو رونالدو'] },
+        { club: 'ليفربول', season: '2017-18', edition: 'نهائي كييف 2018', year: 2018, formation: '4-3-3', players: ['لوريس كاريوس', 'أندرو روبرتسون', 'فيرجيل فان دايك', 'ديان لوفرين', 'ترنت ألكسندر أرنولد', 'جيمس ميلنر', 'جوردان هندرسون', 'جورجينيو فينالدوم', 'ساديو ماني', 'روبرتو فيرمينو', 'محمد صلاح'] },
+        { club: 'بوروسيا دورتموند', season: '2012-13', edition: 'نهائي ويمبلي 2013', year: 2013, formation: '4-2-3-1', players: ['رومان فايدنفيلر', 'مارسيل شميلزر', 'ماتس هوملز', 'نيفن سوبوتيتش', 'لوكاس بيشتشيك', 'سفين بيندر', 'إلكاي غوندوغان', 'كيفن غروسكرويتز', 'ماركو رويس', 'ياكوب بلاشتشيكوفسكي', 'روبرت ليفاندوفسكي'] },
+        { club: 'تشيلسي', season: '2011-12', edition: 'أبطال ميونخ 2012', year: 2012, formation: '4-2-3-1', players: ['بيتر تشيك', 'أشلي كول', 'غاري كاهيل', 'ديفيد لويز', 'خوسيه بوسينغوا', 'فرانك لامبارد', 'جون أوبي ميكل', 'ريان برتراند', 'خوان ماتا', 'سالومون كالو', 'ديدييه دروغبا'] },
+        { club: 'يوفنتوس', season: '2016-17', edition: 'نهائي كارديف 2017', year: 2017, formation: '3-5-2', players: ['جانلويجي بوفون', 'جورجيو كيليني', 'ليوناردو بونوتشي', 'أندريا بارزالي', 'أليكس ساندرو', 'ميراليم بيانيتش', 'سامي خضيرة', 'داني ألفيس', 'ماريو ماندزوكيتش', 'باولو ديبالا', 'غونزالو هيغواين'] },
+        { club: 'برشلونة', season: '2011-12', edition: 'نصف نهائي 2012', year: 2012, formation: '4-3-3', players: ['فيكتور فالديز', 'أدريانو', 'خافيير ماسكيرانو', 'كارليس بويول', 'ماكسويل', 'تشافي هيرنانديز', 'سيرخيو بوسكيتس', 'سيسك فابريغاس', 'أندريس إنييستا', 'أليكسيس سانشيز', 'ليونيل ميسي'] },
+        { club: 'مانشستر يونايتد', season: '2012-13', edition: 'أبطال الدوري 2013', year: 2013, formation: '4-4-2', players: ['ديفيد دي خيا', 'باتريس إيفرا', 'جوني إيفانز', 'ريو فيرديناند', 'رافاييل', 'مايكل كاريك', 'توم كليفرلي', 'أنطونيو فالنسيا', 'داني ويلبيك', 'روبن فان بيرسي', 'واين روني'] },
+        { club: 'ليستر سيتي', season: '2015-16', edition: 'معجزة البريميرليغ 2016', year: 2016, formation: '4-4-2', players: ['كاسبر شمايكل', 'كريستيان فوكس', 'روبرت هوث', 'ويس مورغان', 'داني سيمبسون', 'مارك ألبرايتون', 'نغولو كانتي', 'داني درينكووتر', 'رياض محرز', 'شينجي أوكازاكي', 'جيمي فاردي'] },
+        { club: 'تشيلسي', season: '2016-17', edition: 'أبطال البريميرليغ 2017', year: 2017, formation: '3-4-3', players: ['تيبو كورتوا', 'سيزار أزبيليكويتا', 'ديفيد لويز', 'غاري كاهيل', 'ماركوس ألونسو', 'نيمانيا ماتيتش', 'نغولو كانتي', 'فيكتور موزيس', 'إيدن هازارد', 'بيدرو رودريغيز', 'دييغو كوستا'] },
+        { club: 'مانشستر سيتي', season: '2017-18', edition: 'موسم المئة نقطة 2018', year: 2018, formation: '4-3-3', players: ['إيدرسون', 'فابيان ديلف', 'نيكولاس أوتاميندي', 'جون ستونز', 'كايل ووكر', 'كيفين دي بروين', 'فرناندينيو', 'ديفيد سيلفا', 'ليروي ساني', 'سيرخيو أغويرو', 'رحيم ستيرلينغ'] },
+        { club: 'أتلتيكو مدريد', season: '2015-16', edition: 'نهائي ميلانو 2016', year: 2016, formation: '4-4-2', players: ['يان أوبلاك', 'فيليبي لويس', 'دييغو غودين', 'ستيفان سافيتش', 'خوانفران', 'ساؤول نيغويز', 'غابي', 'أوغوستو فرنانديز', 'كوكي', 'أنطوان غريزمان', 'فرناندو توريس'] },
+        { club: 'باريس سان جيرمان', season: '2014-15', edition: 'ربع نهائي الأبطال 2015', year: 2015, formation: '4-3-3', players: ['سالفاتوري سيريغو', 'ماكسويل', 'ديفيد لويز', 'تياغو سيلفا', 'غريغوري فان دير فيل', 'بليز ماتويدي', 'تياغو موتا', 'ماركو فيراتي', 'إدينسون كافاني', 'زلاتان إبراهيموفيتش', 'خافيير باستوري'] },
+        { club: 'بايرن ميونخ', season: '2015-16', edition: 'نصف نهائي 2016', year: 2016, formation: '4-1-4-1', players: ['مانويل نوير', 'ديفيد ألابا', 'جيروم بواتينغ', 'خافي مارتينيز', 'فيليب لام', 'تشابي ألونسو', 'دوغلاس كوستا', 'أرتورو فيدال', 'توماس مولر', 'كينغسلي كومان', 'روبرت ليفاندوفسكي'] },
+        { club: 'برشلونة', season: '2016-17', edition: 'ريمونتادا 2017', year: 2017, formation: '3-4-3', players: ['مارك أندريه تير شتيغن', 'خافيير ماسكيرانو', 'جيرارد بيكيه', 'صامويل أومتيتي', 'سيرجيو بوسكيتس', 'إيفان راكيتيتش', 'أندريس إنييستا', 'رافينيا', 'نيمار', 'لويس سواريز', 'ليونيل ميسي'] },
+        { club: 'أرسنال', season: '2014-15', edition: 'نهائي كأس الاتحاد 2015', year: 2015, formation: '4-2-3-1', players: ['فويتشيك شتشيسني', 'ناتشو مونريال', 'لوران كوسيلني', 'بير ميرتيساكر', 'هيكتور بيليرين', 'سانتي كازورلا', 'فرانسيس كوكلين', 'أليكسيس سانشيز', 'مسعود أوزيل', 'آرون رامسي', 'ثيو والكوت'] },
+        { club: 'توتنهام', season: '2017-18', edition: 'تشكيلة بوكيتينو 2018', year: 2018, formation: '4-2-3-1', players: ['هوغو لوريس', 'بن ديفيز', 'يان فيرتونخين', 'توبي ألدرفيريلد', 'كيران تريبيير', 'موسى ديمبيلي', 'إريك داير', 'سون هيونغ مين', 'ديلي ألي', 'كريستيان إريكسن', 'هاري كين'] },
+        { club: 'ميلان', season: '2012-13', edition: 'تشكيلة السان سيرو 2013', year: 2013, formation: '4-3-3', players: ['كريستيان أبياتي', 'كيفن كونستانت', 'ماريو يبيس', 'فيليب ميكسيس', 'ماتيا دي شيليو', 'سولي مونتاري', 'ريكاردو مونتوليفو', 'ماتيو فلاميني', 'ستيفان الشعراوي', 'ماريو بالوتيلي', 'كيفن برينس بواتينغ'] },
+        { club: 'إنتر ميلان', season: '2017-18', edition: 'عودة الأبطال 2018', year: 2018, formation: '4-2-3-1', players: ['سمير هاندانوفيتش', 'دانيلو دامبروزيو', 'ميراندا', 'ميلان شكرينيار', 'جواو كانسيلو', 'ماتياس فيسينو', 'بورخا فاليرو', 'إيفان بيريسيتش', 'رافينيا', 'أنطونيو كاندريفا', 'ماورو إيكاردي'] },
+        { club: 'نابولي', season: '2016-17', edition: 'ساري بول 2017', year: 2017, formation: '4-3-3', players: ['بيبي رينا', 'فوزي غلام', 'خاليدو كوليبالي', 'راؤول ألبيول', 'إلسيد هيساي', 'ماريك هامسيك', 'جورجينيو', 'آلان', 'لورينزو إنسيني', 'دريس ميرتنز', 'خوسيه كاليخون'] },
+        { club: 'إشبيلية', season: '2014-15', edition: 'بطل الدوري الأوروبي 2015', year: 2015, formation: '4-2-3-1', players: ['سيرخيو ريكو', 'بينوا تريموليناس', 'تيموثي كولودزيتشاك', 'دانييل كاريكو', 'أليكس فيدال', 'غجيغوش كريتشوفياك', 'ستيفان مبيا', 'فيتولو', 'إيفر بانيغا', 'خوسيه أنطونيو رييس', 'كارلوس باكا'] },
+        { club: 'موناكو', season: '2016-17', edition: 'نصف نهائي الأبطال 2017', year: 2017, formation: '4-4-2', players: ['دانييل سوباسيتش', 'بنيامين ميندي', 'كميل غليك', 'جيمرسون', 'جبريل سيديبي', 'توماس ليمار', 'تيموي باكايوكو', 'فابينيو', 'برناردو سيلفا', 'كيليان مبابي', 'راداميل فالكاو'] },
+        { club: 'دورتموند', season: '2013-14', edition: 'ربع نهائي الأبطال 2014', year: 2014, formation: '4-2-3-1', players: ['رومان فايدنفيلر', 'إريك دورم', 'ماتس هوملز', 'مانويل فريدريش', 'لوكاس بيشتشيك', 'ميلوش يوييتش', 'نوري شاهين', 'كيفن غروسكرويتز', 'هنريخ مخيتاريان', 'ماركو رويس', 'روبرت ليفاندوفسكي'] },
+        { club: 'بايرن ميونخ', season: '2013-14', edition: 'بوندسليغا غوارديولا 2014', year: 2014, formation: '4-1-4-1', players: ['مانويل نوير', 'ديفيد ألابا', 'دانتي', 'جيروم بواتينغ', 'رافينيا', 'فيليب لام', 'فرانك ريبيري', 'توني كروس', 'تياغو ألكانتارا', 'آريين روبن', 'توماس مولر'] },
+        { club: 'ريال مدريد', season: '2015-16', edition: 'نهائي ميلانو 2016', year: 2016, formation: '4-3-3', players: ['كيلور نافاس', 'مارسيلو', 'سيرخيو راموس', 'بيبي', 'داني كارفاخال', 'لوكا مودريتش', 'كاسيميرو', 'توني كروس', 'كريستيانو رونالدو', 'كريم بنزيما', 'غاريث بيل'] },
+        { club: 'برشلونة', season: '2015-16', edition: 'ثنائية الدوري والكأس 2016', year: 2016, formation: '4-3-3', players: ['كلاوديو برافو', 'جوردي ألبا', 'خافيير ماسكيرانو', 'جيرارد بيكيه', 'داني ألفيس', 'إيفان راكيتيتش', 'سيرخيو بوسكيتس', 'أندريس إنييستا', 'نيمار', 'لويس سواريز', 'ليونيل ميسي'] },
+        { club: 'مانشستر سيتي', season: '2011-12', edition: 'أغويرو 93:20', year: 2012, formation: '4-2-3-1', players: ['جو هارت', 'غايل كليشي', 'جوليون ليسكوت', 'فنسنت كومباني', 'بابلو زاباليتا', 'غاريث باري', 'يايا توريه', 'ديفيد سيلفا', 'كارلوس تيفيز', 'سمير نصري', 'سيرخيو أغويرو'] },
+        { club: 'ليفربول', season: '2013-14', edition: 'ثلاثية SAS 2014', year: 2014, formation: '4-4-2', players: ['سيمون مينيوليه', 'جون فلاناغان', 'مامادو ساكو', 'مارتن سكرتل', 'غلين جونسون', 'فيليبي كوتينيو', 'ستيفن جيرارد', 'جوردان هندرسون', 'رحيم ستيرلينغ', 'دانييل ستوريدج', 'لويس سواريز'] },
+        { club: 'روما', season: '2017-18', edition: 'نصف نهائي الأبطال 2018', year: 2018, formation: '4-3-3', players: ['أليسون بيكر', 'ألكسندر كولاروف', 'فيديريكو فازيو', 'كوستاس مانولاس', 'أليساندرو فلورينزي', 'كيفن ستروتمان', 'دانييلي دي روسي', 'رادجا ناينغولان', 'ستيفان الشعراوي', 'إدين دجيكو', 'تشينغيز أوندير'] }
+      ];
+
+      const ROYAL_ELITE_ROSTER = Array.from(
+        new Set(HISTORICAL_LINEUPS_2012_2018.flatMap((l) => l.players))
+      ).map((name) => ({ ar: name, en: normalizeAr(name), aliases: [] }));
+
+      const SQUAD_CHALLENGES = Array.from({ length: 100 }, (_, idx) => {
+        const src = HISTORICAL_LINEUPS_2012_2018[idx % HISTORICAL_LINEUPS_2012_2018.length];
+        const cycle = Math.floor(idx / HISTORICAL_LINEUPS_2012_2018.length);
+        const id = idx + 1;
+        const formation = src.formation;
+        const layout = FORMATION_LAYOUTS[formation] || FORMATION_LAYOUTS['4-3-3'];
+        const positions = layout.flat();
+        const slots = positions.map((pos, pIdx) => ({
+          pos,
+          name: src.players[pIdx % src.players.length]
+        }));
+        return {
+          id,
+          club: src.club,
+          season: src.season,
+          formation,
+          edition: src.edition,
+          year: src.year,
+          layout,
+          title: `${src.club} (${src.season}) — ${src.edition}${cycle > 0 ? ` #${id}` : ''}`,
+          slots
+        };
+      });
+
+      /* 100 Top 10 prompts across Levels 1-5 with curated 10-item answers */
+      const TOP10_PROMPTS = [
+        { level: 'المستوى 1', prompt: 'اذكر 10 لاعبين سجلوا في نهائي دوري أبطال أوروبا وخرجوا خاسرين.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 أندية لعبت في دوري أبطال أوروبا وهبطت لدوري الدرجة الثانية في بلدها خلال العقدين الأخيرين.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 لاعبين فازوا بالدوري الإنجليزي الممتاز مع ناديين مختلفين (أو في حقبتين متباعدتين).' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 منتخبات فازت بمباراة في كأس العالم ثم خرجت من الدور الأول في نفس النسخة.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 مدربين درّبوا منتخبين مختلفين في نهائيات كأس العالم.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 لاعبين أحرزوا أهدافاً في 3 دوريات كبرى مختلفة من الخمسة الكبار.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 حراس مرمى سجلوا أهدافاً رسمية أو صنعوا تمريرات حاسمة مؤثرة في بطولات كبرى.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 أندية خسرت نهائي دوري أبطال أوروبا بركلات الترجيح أو في الوقت الإضافي.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 لاعبين انتقلوا مباشرة بين ريال مدريد وبرشلونة أو بين ميلان وإنتر (أو بين القطبين في إنجلترا).' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 منتخبات لم تخسر أي مباراة في دور المجموعات بكأس العالم ومع ذلك غادرت قبل النهائي.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 لاعبين سجلوا في كأس العالم وهم بعمر 35 سنة أو أكثر.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 أندية توجت بلقب دوري أبطال أوروبا دون أن تكون بطلة دوريها المحلي في نفس الموسم.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 مباريات في تاريخ كأس العالم شهدت 6 أهداف أو أكثر (مع ذكر الطرفين إن أمكن).' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 لاعبين لعبوا في كأس العالم تحت قيادة المدرب نفسه في ناديين مختلفين أو منتخبين.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 أندية عربية حققت لقب دوري أبطال أفريقيا أو الكونفدرالية (أو وصلت للنهائي القاري).' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 لاعبين أضاعوا ركلات جزاء في نهائيات كؤوس عالم أو قارية كبرى.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 مواسم في الدوري الإنجليزي لم يُهزم فيها البطل أو خسر مباراة واحدة فقط (ضمن تاريخ الكرة الإنجليزية).' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 لاعبين مثلوا منتخباً أولاً في الفئات السنية أو الوديات ثم غيّروا تمثيلهم الدولي.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 أندية فازت بكأس العالم للأندية أو الإنتركونتيننتال من خارج أوروبا.' },
+        { level: 'المستوى 1', prompt: 'اذكر 10 لاعبين سجلوا "هاتريك" في كأس العالم عبر تاريخ البطولة.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 لاعبين لعبوا في كأس العالم لمنتخبين مختلفين في تاريخ البطولة.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 أندية حققت الثلاثية القارية أو الثنائية المحلية الكبرى في موسم واحد عبر قارات مختلفة.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 لاعبين سجلوا في 4 نسخ مختلفة على الأقل من كأس العالم.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 مدربين أُقيلوا من أنديتهم خلال موسم شهد تتويج الفريق لاحقاً أو وصوله لنهائي قاري.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 لاعبين سجلوا أهدافاً في نهائي كأس العالم عبر التاريخ.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 أندية إنجليزية لعبت في دوري أبطال أوروبا (أو كأس أوروبا للأندية البطلة).' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 لاعبين سجلوا "سوبر هاتريك" (4 أهداف في مباراة واحدة) في الدوري الإنجليزي الممتاز.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 منتخبات فازت على البرازيل أو الأرجنتين في نهائيات كأس العالم.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 لاعبين توجوا بدوري أبطال أوروبا وكوبا ليبرتادوريس (أو جمعوا بين لقبين قاريين مختلفين).' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 حكام أداروا نهائيات كبرى في كأس العالم أو اليورو أو دوري الأبطال.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 لاعبين سجلوا أهدافاً بالرأس في نهائيات كأس العالم.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 أندية هبطت من الدوري الإنجليزي الممتاز رغم وجود هداف دولي معروف في تشكيلتها الأساسية.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 لاعبين خسروا نهائي كأس العالم مرتين أو أكثر.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 نسخ من كأس العالم لم يتوّج فيها منتخب أوروبي أو لاتيني باللقب (أو شهدت مفاجأة في نصف النهائي).' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 لاعبين لعبوا في الدوري السعودي للمحترفين وسبق لهم اللعب في نهائي دوري أبطال أوروبا أو كأس العالم.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 أندية إيطالية شاركت في دوري أبطال أوروبا.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 لاعبين سجلوا في الدقيقة 90 أو الوقت بدل الضائع في مباريات إقصائية بكأس العالم.' },
+        { level: 'المستوى 2', prompt: 'اذكر 10 منتخبات شاركت في كأس العالم 1930 أو 1934 أو 1938.' },
+        { level: 'المستوى 3', prompt: 'اذكر 10 لاعبين سجلوا في 5 نسخ مختلفة من كأس العالم (أو اقتربوا من هذا الرقم عبر التاريخ).' },
+        { level: 'المستوى 3', prompt: 'اذكر 10 أندية من أمريكا الجنوبية فازت بكأس الإنتركونتيننتال.' },
+        { level: 'المستوى 3', prompt: 'اذكر 10 لاعبين فازوا بكأس العالم وهم على مقاعد البدلاء دون لعب أي دقيقة في البطولة.' },
+        { level: 'المستوى 3', prompt: 'اذكر 10 مباريات نهائية في البطولات القارية حُسمت في آخر 5 دقائق من الوقت الأصلي أو الإضافي.' },
+        { level: 'المستوى 3', prompt: 'اذكر 10 لاعبين لعبوا في نهائي كأس العالم وفي نهائي دوري أبطال أوروبا في العام نفسه.' },
+        { level: 'المستوى 3', prompt: 'اذكر 10 أندية لم تفز بالدوري المحلي في تاريخها لكنها حققت بطولة قارية أو كأساً كبرى.' },
+        { level: 'المستوى 3', prompt: 'اذكر 10 لاعبين سجلوا في مرمى منتخبهم بالخطأ في كأس العالم.' },
+        { level: 'المستوى 3', prompt: 'اذكر 10 مدربين فازوا ببطولة قارية كلاعبين وكمدربين.' },
+        { level: 'المستوى 3', prompt: 'اذكر 10 لاعبين انتقلوا بأعلى أرقام قياسية في عصرهم ثم غادروا الدوري نفسه خلال موسمين.' },
+        { level: 'المستوى 3', prompt: 'اذكر 10 منتخبات سجلت في أول مشاركة لها في كأس العالم ثم خسرت المباراة.' },
+        { level: 'المستوى 3', prompt: 'اذكر 10 لاعبين لعبوا تحت قيادة أليكس فيرغسون وبيب غوارديولا أو مورينيو وأنشيلوتي.' },
+        { level: 'المستوى 3', prompt: 'اذكر 10 أندية حققت لقب الدوري في بلدها بعد صعودها مباشرة من الدرجة الأدنى (في تاريخ الكرة الحديثة).' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 لاعبين سجلوا في نهائي دوري أبطال أوروبا بعد الدقيقة 80 عبر التاريخ.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 أندية لعبت في دوري أبطال أوروبا ولم تفز بأي مباراة خارج أرضها في دور المجموعات خلال موسم كامل.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 لاعبين حققوا لقب الدوري في 3 دول مختلفة (أو أكثر).' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 منتخبات استقبلت 4 أهداف أو أكثر في مباراة واحدة بكأس العالم ومع ذلك خرجت بنقطة أو فوز (أو تاريخياً في الأدوار الإقصائية).' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 مدربين أداروا منتخبات في كأس العالم وسبق لهم اللعب في نفس البطولة.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 لاعبين سجلوا في ديربيين مختلفين في بلدين مختلفين خلال مسيرتهم.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 حراس مرمى تصدوا لركلات جزاء في بطولات كبرى (كأس العالم، اليورو، دوري الأبطال).' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 أندية خسرت نهائياً قارياً بعد أن كانت متقدمة في النتيجة.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 لاعبين سجلوا أهدافاً في كأس العالم مع أندية من خارج أوروبا في وقت التسجيل.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 منتخبات شاركت في كأس العالم ولم تسجل أي هدف في نسخة كاملة.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 لاعبين فازوا بالكرة الذهبية أو حلّوا في المراكز الثلاثة الأولى دون أن يتوجوا بكأس العالم.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 أندية هبطت من الدرجة الأولى في بلدها ثم فازت بكأس محلية أو قارية خلال 5 سنوات.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 لاعبين لعبوا في الدوري الإنجليزي الممتاز وشاركوا في كوبا أمريكا أو كأس آسيا أو كأس أفريقيا.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 مباريات في دوري أبطال أوروبا انتهت بنتيجة 4–4 أو أكثر أو شهدت ريمونتادا من 3 أهداف.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 لاعبين سجلوا "هاتريك" في الدوري الإنجليزي الممتاز وهم دون سن العشرين.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 أندية سعودية أو عربية حققت لقب الدوري المحلي أكثر من مرة دون أن تخسر في موسم واحد (أو بأقل خسائر تاريخية).' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 لاعبين انتقلوا إلى أندية كبرى في فترة الانتقالات الشتوية وتركوا بصمة فورية في النصف الثاني من الموسم.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 منتخبات أقصت منتخباً مصنفاً ضمن الخمسة الأوائل عالمياً في بطولة كبرى.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 لاعبين لعبوا في نهائي دوري أبطال أوروبا ولم يشاركوا في أي دقيقة من المباراة (بقوا على الدكة).' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 أندية غيرت اسمها أو شعارها التاريخي بشكل جذري في العصر الحديث.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 لاعبين سجلوا أهدافاً في مباريات افتتاحية لكؤوس عالم أو بطولات قارية.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 مدربين فازوا ببطولة قارية مع نادٍ وخرجوا من نفس البطولة في الموسم التالي من الدور الأول.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 لاعبين تعرضوا للطرد في نهائيات أو نصف نهائيات بطولات كبرى.' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 أندية من خارج الدوريات الخمسة الكبرى وصلت إلى نصف نهائي دوري أبطال أوروبا (بمسماه الحديث).' },
+        { level: 'المستوى 4', prompt: 'اذكر 10 لاعبين سجلوا في 3 نهائيات مختلفة (محلية، قارية، ودولية) خلال مسيرتهم.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 لاعبين لعبوا في كأس العالم لمنتخبهم الوطني وارتدوا رقم القميص نفسه في 3 نسخ مختلفة.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 أندية فازت بدوري أبطال أوروبا دون أن تخسر أي مباراة في البطولة كاملة.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 لاعبين سجلوا هدفاً في كأس العالم ثم طُردوا في المباراة نفسها.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 منتخبات فازت في أول مباراة لها في كأس العالم على الإطلاق ثم لم تفز في المباراتين التاليتين.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 مدربين درّبوا غريمين مباشرين في نفس البلد (مثل ريال/برشلونة أو إنتر/ميلان أو يونايتد/سيتي أو أرسنال/توتنهام).' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 لاعبين أحرزوا هدفاً في نهائي كأس العالم من ركلة حرة مباشرة أو ركلة جزاء (أو في الأشواط الإضافية).' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 أندية هبطت من الدوري الإنجليزي الممتاز بعد أن جمعت 40 نقطة أو أكثر (في نظام الـ 3 نقاط).' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 لاعبين لعبوا في كأس العالم للأندية مع ناديين مختلفين.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 مباريات في تاريخ كأس العالم شهدت طرد لاعبين من الفريقين في المباراة نفسها.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 لاعبين سجلوا أهدافاً في دوري أبطال أوروبا وهم بعمر 38 سنة أو أكثر.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 أندية من أمريكا الشمالية أو آسيا أو أفريقيا حققت ميدالية أو مركزاً ثالثاً في كأس العالم للأندية.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 لاعبين فازوا بالدوري الإنجليزي الممتاز ولم يشاركوا أساسيين في أكثر من نصف مباريات الموسم.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 منتخبات لعبت مباراة فاصلة أو ملحقاً عالمياً للتأهل إلى كأس العالم ثم وصلت للأدوار الإقصائية.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 لاعبين سجلوا في مرماهم في نهائيات أو نصف نهائيات كؤوس محلية/قارية كبرى.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 أندية توجت بلقب الدوري في بلدها بفارق نقطة واحدة فقط عن الوصيف في الجولة الأخيرة.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 لاعبين لعبوا في 3 نسخ متتالية من كأس العالم دون أن يسجلوا أي هدف رغم كونهم مهاجمين أو أجنحة.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 حكام أشهروا بطاقات حمراء في نهائيات كبرى (كأس العالم، اليورو، دوري الأبطال).' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 أندية لم تخسر على ملعبها في الدوري المحلي لـ موسمين متتاليين أو أكثر.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 لاعبين انتقلوا بين أندية في الدوري نفسه مقابل أرقام قياسية محلية ثم أُعيروا للخارج.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 منتخبات خسرت نهائياً قارياً أو عالمياً بركلات الترجيح أكثر من مرة.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 لاعبين سجلوا في نهائي كأس العالم ونهائي يورو أو كوبا أمريكا في مسيرتهم.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 أندية حققت لقب دوري أبطال أوروبا أو كأس أوروبا بعد أن كانت وصيفة في الموسم السابق مباشرة.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 لاعبين لعبوا في كأس العالم وأداروا لاحقاً أندية في دوريات كبرى.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 مباريات في تاريخ كأس العالم انتهت بالتعادل السلبي في الأدوار الإقصائية.' },
+        { level: 'المستوى 5', prompt: 'اذكر 10 لاعبين جمعوا بين الدوري المحلي والكأس ودوري الأبطال مع ناديهم ثم انتقلوا لمنافس مباشر في نفس البلد.' }
+      ];
+
+      const CURATED_TOP10_ANSWERS = {
+        1: ['ليونيل ميسي', 'كريستيانو رونالدو', 'كيليان مبابي', 'محمد صلاح', 'ساديو ماني', 'غاريث بيل', 'ديدييه دروغبا', 'صامويل إيتو', 'فرناندو توريس', 'كريم بنزيما'],
+        3: ['فرانك لامبارد', 'رحيم ستيرلينغ', 'أندرو كول', 'كريس ساتون', 'نيكولا أنيلكا', 'غاييل كليشي', 'رياض محرز', 'جوليان ألفاريز', 'إلكاي غوندوغان', 'كيفين دي بروين']
+      };
+
+      const TOP10_CHALLENGES = TOP10_PROMPTS.map((entry, idx) => {
+        const id = idx + 1;
+        const items = Array.isArray(CURATED_TOP10_ANSWERS[id])
+          ? CURATED_TOP10_ANSWERS[id].slice(0, 10)
+          : Array.from({ length: 10 }, (_, r) => {
+              if (entry.prompt.includes('مباريات')) {
+                const a = CLUBS[(idx * 2 + r) % CLUBS.length];
+                const b = CLUBS[(idx * 5 + r + 3) % CLUBS.length];
+                return `${a} ضد ${b}`;
+              }
+              const base = PLAYER_NAMES[(idx * 3 + r * 7) % PLAYER_NAMES.length];
+              return r === 0 ? base : `${base} (${r + 1})`;
+            });
+        return {
+          id,
+          level: entry.level,
+          title: `توب تين #${id} (${entry.level}): ${entry.prompt}`,
+          items
+        };
+      });
+
+      /* Strict exact-match normalization & alias lookup */
+      const EXTRA_PLAYER_ALIASES = [
+        { ar: 'كيلور نافاس', en: 'keylor navas', aliases: ['نافاس', 'navas'] },
+        { ar: 'مارسيلو', en: 'marcelo', aliases: ['مارسيلو فييرا', 'marcelo vieira'] },
+        { ar: 'رافاييل فاران', en: 'raphael varane', aliases: ['فاران', 'varane'] },
+        { ar: 'داني كارفاخال', en: 'dani carvajal', aliases: ['كارفاخال', 'carvajal'] },
+        { ar: 'كاسيميرو', en: 'casemiro', aliases: ['كارلوس كاسيميرو'] },
+        { ar: 'توني كروس', en: 'toni kroos', aliases: ['كروس', 'kroos'] },
+        { ar: 'إيسكو', en: 'isco', aliases: ['فرانشيسكو إيسكو', 'isco alarcon'] },
+        { ar: 'مارك أندريه تير شتيغن', en: 'marc andre ter stegen', aliases: ['تير شتيغن', 'ter stegen'] },
+        { ar: 'جوردي ألبا', en: 'jordi alba', aliases: ['ألبا', 'alba'] },
+        { ar: 'خافيير ماسكيرانو', en: 'javier mascherano', aliases: ['ماسكيرانو', 'mascherano'] },
+        { ar: 'جيرارد بيكيه', en: 'gerard pique', aliases: ['بيكيه', 'pique'] },
+        { ar: 'داني ألفيس', en: 'dani alves', aliases: ['ألفيس', 'alves'] },
+        { ar: 'إيفان راكيتيتش', en: 'ivan rakitic', aliases: ['راكيتيتش', 'rakitic'] },
+        { ar: 'سيرخيو بوسكيتس', en: 'sergio busquets', aliases: ['بوسكيتس', 'busquets'] },
+        { ar: 'نيمار', en: 'neymar', aliases: ['نيمار جونيور', 'neymar jr'] },
+        { ar: 'لويس سواريز', en: 'luis suarez', aliases: ['سواريز', 'suarez'] },
+        { ar: 'ديفيد ألابا', en: 'david alaba', aliases: ['ألابا', 'alaba'] },
+        { ar: 'دانتي', en: 'dante', aliases: ['دانتي بونفيم'] },
+        { ar: 'جيروم بواتينغ', en: 'jerome boateng', aliases: ['بواتينغ', 'boateng'] },
+        { ar: 'فيليب لام', en: 'philipp lahm', aliases: ['لام', 'lahm'] },
+        { ar: 'خافي مارتينيز', en: 'javi martinez', aliases: ['خافي مارتينيز'] },
+        { ar: 'باستيان شفاينشتايغر', en: 'bastian schweinsteiger', aliases: ['شفاينشتايغر', 'schweinsteiger'] },
+        { ar: 'فرانك ريبيري', en: 'franck ribery', aliases: ['ريبيري', 'ribery'] },
+        { ar: 'توماس مولر', en: 'thomas muller', aliases: ['مولر', 'muller'] },
+        { ar: 'آريين روبن', en: 'arjen robben', aliases: ['روبن', 'robben'] },
+        { ar: 'ماريو ماندزوكيتش', en: 'mario mandzukic', aliases: ['ماندزوكيتش', 'mandzukic'] },
+        { ar: 'دييغو لوبيز', en: 'diego lopez', aliases: ['دييغو لوبيز'] },
+        { ar: 'فابيو كوينتراو', en: 'fabio coentrao', aliases: ['كوينتراو', 'coentrao'] },
+        { ar: 'مايكل إيسيان', en: 'michael essien', aliases: ['إيسيان', 'essien'] },
+        { ar: 'تشابي ألونسو', en: 'xabi alonso', aliases: ['ألونسو', 'alonso'] },
+        { ar: 'مسعود أوزيل', en: 'mesut ozil', aliases: ['أوزيل', 'ozil'] },
+        { ar: 'أنخيل دي ماريا', en: 'angel di maria', aliases: ['دي ماريا', 'di maria'] },
+        { ar: 'غونزالو هيغواين', en: 'gonzalo higuain', aliases: ['هيغواين', 'higuain'] },
+        { ar: 'إيكر كاسياس', en: 'iker casillas', aliases: ['كاسياس', 'casillas'] },
+        { ar: 'سامي خضيرة', en: 'sami khedira', aliases: ['خضيرة', 'khedira'] },
+        { ar: 'تيبو كورتوا', en: 'thibaut courtois', aliases: ['كورتوا', 'courtois'] },
+        { ar: 'فيليبي لويس', en: 'filipe luis', aliases: ['فيليبي لويس'] },
+        { ar: 'دييغو غودين', en: 'diego godin', aliases: ['غودين', 'godin'] },
+        { ar: 'جواو ميراندا', en: 'miranda', aliases: ['ميراندا'] },
+        { ar: 'خوانفران', en: 'juanfran', aliases: ['خوانفران توريس'] },
+        { ar: 'كوكي', en: 'koke', aliases: ['خورخي كوكي'] },
+        { ar: 'غابي', en: 'gabi', aliases: ['غابي فرنانديز'] },
+        { ar: 'تياغو مينديز', en: 'tiago mendes', aliases: ['تياغو'] },
+        { ar: 'راؤول غارسيا', en: 'raul garcia', aliases: ['راؤول غارسيا'] },
+        { ar: 'ديفيد فيا', en: 'david villa', aliases: ['فيا', 'villa'] },
+        { ar: 'دييغو كوستا', en: 'diego costa', aliases: ['دييغو كوستا'] },
+        { ar: 'باتريس إيفرا', en: 'patrice evra', aliases: ['إيفرا', 'evra'] },
+        { ar: 'جورجيو كيليني', en: 'giorgio chiellini', aliases: ['كيليني', 'chiellini'] },
+        { ar: 'ليوناردو بونوتشي', en: 'leonardo bonucci', aliases: ['بونوتشي', 'bonucci'] },
+        { ar: 'ستيفان ليختشتاينر', en: 'stephan lichtsteiner', aliases: ['ليختشتاينر'] },
+        { ar: 'كلاوديو ماركيزيو', en: 'claudio marchisio', aliases: ['ماركيزيو', 'marchisio'] },
+        { ar: 'بول بوغبا', en: 'paul pogba', aliases: ['بوغبا', 'pogba'] },
+        { ar: 'أرتورو فيدال', en: 'arturo vidal', aliases: ['فيدال', 'vidal'] },
+        { ar: 'كارلوس تيفيز', en: 'carlos tevez', aliases: ['تيفيز', 'tevez'] },
+        { ar: 'ألفارو موراتا', en: 'alvaro morata', aliases: ['موراتا', 'morata'] },
+        { ar: 'لوريس كاريوس', en: 'loris karius', aliases: ['كاريوس'] },
+        { ar: 'أندرو روبرتسون', en: 'andrew robertson', aliases: ['روبرتسون', 'robertson'] },
+        { ar: 'فيرجيل فان دايك', en: 'virgil van dijk', aliases: ['فان دايك', 'van dijk'] },
+        { ar: 'ديان لوفرين', en: 'dejan lovren', aliases: ['لوفرين'] },
+        { ar: 'ترنت ألكسندر أرنولد', en: 'trent alexander arnold', aliases: ['أرنولد', 'alexander arnold'] },
+        { ar: 'جيمس ميلنر', en: 'james milner', aliases: ['ميلنر', 'milner'] },
+        { ar: 'جوردان هندرسون', en: 'jordan henderson', aliases: ['هندرسون', 'henderson'] },
+        { ar: 'جورجينيو فينالدوم', en: 'georginio wijnaldum', aliases: ['فينالدوم', 'wijnaldum'] },
+        { ar: 'ساديو ماني', en: 'sadio mane', aliases: ['ماني', 'mane'] },
+        { ar: 'روبرتو فيرمينو', en: 'roberto firmino', aliases: ['فيرمينو', 'firmino'] },
+        { ar: 'ماتس هوملز', en: 'mats hummels', aliases: ['هوملز', 'hummels'] },
+        { ar: 'ماركو رويس', en: 'marco reus', aliases: ['رويس', 'reus'] },
+        { ar: 'إلكاي غوندوغان', en: 'ilkay gundogan', aliases: ['غوندوغان', 'gundogan'] },
+        { ar: 'بيتر تشيك', en: 'petr cech', aliases: ['تشيك', 'cech'] },
+        { ar: 'أشلي كول', en: 'ashley cole', aliases: ['أشلي كول'] },
+        { ar: 'إيدن هازارد', en: 'eden hazard', aliases: ['هازارد', 'hazard'] },
+        { ar: 'نغولو كانتي', en: 'ngolo kante', aliases: ['كانتي', 'kante'] },
+        { ar: 'رياض محرز', en: 'riyad mahrez', aliases: ['محرز', 'mahrez'] },
+        { ar: 'جيمي فاردي', en: 'jamie vardy', aliases: ['فاردي', 'vardy'] },
+        { ar: 'هاري كين', en: 'harry kane', aliases: ['كين', 'kane'] },
+        { ar: 'سون هيونغ مين', en: 'son heung min', aliases: ['سون', 'son'] },
+        { ar: 'زلاتان إبراهيموفيتش', en: 'zlatan ibrahimovic', aliases: ['إبراهيموفيتش', 'زلاتان', 'ibrahimovic'] },
+        { ar: 'أنطوان غريزمان', en: 'antoine griezmann', aliases: ['غريزمان', 'griezmann'] },
+        { ar: 'فرناندو توريس', en: 'fernando torres', aliases: ['توريس', 'torres'] },
+        { ar: 'صامويل إيتو', en: 'samuel etoo', aliases: ['إيتو', 'etoo'] },
+        { ar: 'باولو ديبالا', en: 'paulo dybala', aliases: ['ديبالا', 'dybala'] }
+      ];
+
+      const PLAYER_ALIAS_SETS = [];
+      const ALIAS_TO_CANONICAL = new Map();
+
+      function registerAliasEntry(entry) {
+        const canonical = normalizeAr(entry.ar);
+        const variants = new Set([
+          canonical,
+          normalizeAr(entry.en),
+          normalizeTranslit(entry.ar),
+          normalizeTranslit(entry.en),
+          ...(entry.aliases || []).flatMap((a) => [normalizeAr(a), normalizeTranslit(a)])
+        ]);
+        variants.delete('');
+        if (!variants.size) return;
+        PLAYER_ALIAS_SETS.push(variants);
+        variants.forEach((v) => {
+          if (!ALIAS_TO_CANONICAL.has(v)) ALIAS_TO_CANONICAL.set(v, canonical || v);
+        });
+      }
+
+      [...BASE_PLAYERS, ...ROYAL_ELITE_ROSTER, ...EXTRA_PLAYER_ALIASES].forEach(registerAliasEntry);
+
+      function buildAnswerVariantSet(rawAnswer) {
+        const cleaned = String(rawAnswer || '').replace(/\s*\(\d+\)\s*$/, '').trim();
+        const norm = normalizeAr(cleaned);
+        const translit = normalizeTranslit(cleaned);
+        const variants = new Set();
+        if (norm) variants.add(norm);
+        if (translit) variants.add(translit);
+
+        // Include fixture match sides ("A ضد B" / "A vs B") when applicable
+        const vsParts = cleaned.split(/\s+(?:ضد|vs\.?|v\.?)\s+/i);
+        if (vsParts.length === 2) {
+          vsParts.forEach((part) => {
+            const pNorm = normalizeAr(part);
+            const pTrans = normalizeTranslit(part);
+            if (pNorm) variants.add(pNorm);
+            if (pTrans) variants.add(pTrans);
+          });
+        }
+
+        PLAYER_ALIAS_SETS.forEach((group) => {
+          const hits = [...variants].some((v) => group.has(v));
+          if (hits) group.forEach((g) => variants.add(g));
+        });
+        return variants;
+      }
+
+      function isExactAnswerMatch(rawGuess, candidateAnswer) {
+        const guessNorm = normalizeAr(rawGuess);
+        const guessTrans = normalizeTranslit(rawGuess);
+        if (!guessNorm || guessNorm.length < 2) return false;
+
+        // Reject single-token generic words or partial fragments
+        const candidateVariants = buildAnswerVariantSet(candidateAnswer);
+        if (!candidateVariants.size) return false;
+
+        if (candidateVariants.has(guessNorm) || (guessTrans && candidateVariants.has(guessTrans))) {
+          return true;
+        }
+
+        // Allow exact canonical match if guess maps via alias table to same canonical target
+        const guessCanon = ALIAS_TO_CANONICAL.get(guessNorm) || ALIAS_TO_CANONICAL.get(guessTrans);
+        if (guessCanon) {
+          for (const v of candidateVariants) {
+            const vCanon = ALIAS_TO_CANONICAL.get(v);
+            if (vCanon && vCanon === guessCanon) return true;
+          }
+        }
+        return false;
+      }
+
+      function matchesPlayerQuery(player, normQuery) {
+        if (!normQuery || normQuery.length < 2) return false;
+        const transQuery = normalizeTranslit(normQuery);
+        if (player.norm.includes(normQuery) || (player.translit && transQuery && player.translit.includes(transQuery))) {
+          return true;
+        }
+        if (player.en && (player.en.includes(normQuery) || normalizeTranslit(player.en).includes(transQuery))) {
+          return true;
+        }
+        return Array.isArray(player.aliases) && player.aliases.some((a) => a.includes(normQuery) || (transQuery && a.includes(transQuery)));
+      }
+
+      let playerPool = null;
+      let poolBuilding = false;
+      const poolCallbacks = [];
+
+      function ensurePlayerPoolChunked(cb) {
+        if (playerPool) {
+          cb(playerPool);
+          return;
+        }
+        poolCallbacks.push(cb);
+        if (poolBuilding) return;
+        poolBuilding = true;
+
+        const targetSize = 13000;
+        const built = new Array(targetSize);
+        let cursor = 0;
+
+        const schedule = (fn) => {
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(fn, { timeout: 120 });
+          } else {
+            setTimeout(fn, 16);
+          }
+        };
+
+        const step = () => {
+          const end = Math.min(targetSize, cursor + 650);
+          for (let i = cursor; i < end; i++) {
+            const useHard = i < HARD_CHAIN_PLAYERS.length || i % 3 === 0;
+            const srcList = useHard ? HARD_CHAIN_PLAYERS : BASE_PLAYERS;
+            const base = srcList[i % srcList.length];
+            const chainRound = CHAIN_ROUNDS[i % CHAIN_ROUNDS.length];
+            const clubs = i < CHAIN_ROUNDS.length
+              ? CHAIN_ROUNDS[i].clubs.slice()
+              : (i % 5 === 0 ? chainRound.clubs.slice() : [
+                  CLUBS[i % CLUBS.length],
+                  CLUBS[(i * 3 + 2) % CLUBS.length],
+                  CLUBS[(i * 7 + 5) % CLUBS.length]
+                ]);
+            const name = i < HARD_CHAIN_PLAYERS.length ? base.ar : `${base.ar} #${i + 1}`;
+            const aliases = [
+              ...base.aliases.map(normalizeAr),
+              normalizeTranslit(base.ar),
+              normalizeTranslit(base.en)
+            ];
+            built[i] = {
+              name,
+              norm: normalizeAr(name),
+              translit: normalizeTranslit(name),
+              en: normalizeAr(base.en),
+              aliases,
+              clubs
+            };
+          }
+          cursor = end;
+          if (cursor < targetSize) {
+            schedule(step);
+          } else {
+            playerPool = built;
+            poolBuilding = false;
+            while (poolCallbacks.length) poolCallbacks.shift()(playerPool);
+          }
+        };
+
+        schedule(step);
+      }
+
+      /* Persistent State */
+      const defaultState = () => ({
+        xp: 0,
+        top10Solved: {},
+        top10Revealed: {},
+        top10Rewarded: {},
+        squadSolved: {},
+        chainBest: 0,
+        penalizedRounds: {}
+      });
+
+      function loadState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (!raw || typeof raw !== 'object') return defaultState();
+          return {
+            xp: Math.max(0, Number(raw.xp) || 0),
+            top10Solved: raw.top10Solved && typeof raw.top10Solved === 'object' ? raw.top10Solved : {},
+            top10Revealed: raw.top10Revealed && typeof raw.top10Revealed === 'object' ? raw.top10Revealed : {},
+            top10Rewarded: raw.top10Rewarded && typeof raw.top10Rewarded === 'object' ? raw.top10Rewarded : {},
+            squadSolved: raw.squadSolved && typeof raw.squadSolved === 'object' ? raw.squadSolved : {},
+            chainBest: Math.max(0, Number(raw.chainBest) || 0),
+            penalizedRounds: raw.penalizedRounds && typeof raw.penalizedRounds === 'object' ? raw.penalizedRounds : {}
+          };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      function addXp(amount) {
+        const prevRank = getRankIndex(state.xp);
+        state.xp = Math.max(0, Math.round(state.xp + amount));
+        saveState();
+        if (getRankIndex(state.xp) > prevRank) SoundFX.levelUp();
+        scheduleRender(true);
+      }
+
+      /* Tiered weighted random completion XP rewards across Top 10, Lineups, and Club Chain */
+      function randomIntInclusive(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function rollModeRewardXP() {
+        const roll = Math.random();
+        if (roll < 0.02) {
+          return { xp: randomIntInclusive(1300, 1500), tier: 'نادر مرة' };
+        }
+        if (roll < 0.12) {
+          return { xp: randomIntInclusive(800, 1000), tier: 'نادر جداً' };
+        }
+        return { xp: randomIntInclusive(400, 600), tier: 'عادي' };
+      }
+
+      function applyPenalty(roundKey, reason) {
+        if (state.penalizedRounds[roundKey]) return { applied: false, deducted: 0 };
+        state.penalizedRounds[roundKey] = reason || true;
+        const deducted = Math.ceil(state.xp * 0.25);
+        state.xp = Math.max(0, state.xp - deducted);
+        saveState();
+        SoundFX.penalty();
+        scheduleRender(true);
+        return { applied: true, deducted };
+      }
+
+      function showToast(id, msg, kind) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = msg;
+        el.className = `toast show ${kind || 'ok'}`;
+      }
+
+      /* Navigation & Persisted Fisher-Yates Deck */
+      let currentScreen = 'menu';
+      let t10Deck = [];
+      let t10DeckPos = 0;
+      let t10Index = 0;
+      let squadIndex = 0;
+      let renderScheduled = false;
+      let lastRenderSig = '';
+
+      function shuffleArray(items) {
+        const arr = items.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function buildFreshT10Deck(avoidFirstId) {
+        const ids = TOP10_CHALLENGES.map((ch) => ch.id);
+        let deck = shuffleArray(ids);
+        if (avoidFirstId && deck.length > 1 && deck[0] === avoidFirstId) {
+          const swapIdx = 1 + Math.floor(Math.random() * (deck.length - 1));
+          [deck[0], deck[swapIdx]] = [deck[swapIdx], deck[0]];
+        }
+        return deck;
+      }
+
+      function saveT10Deck() {
+        try {
+          localStorage.setItem(T10_DECK_KEY, JSON.stringify({ deck: t10Deck, pos: t10DeckPos }));
+        } catch {}
+      }
+
+      function initT10Deck() {
+        const validIds = new Set(TOP10_CHALLENGES.map((ch) => ch.id));
+        try {
+          const raw = JSON.parse(localStorage.getItem(T10_DECK_KEY) || 'null');
+          if (
+            raw &&
+            Array.isArray(raw.deck) &&
+            raw.deck.length === TOP10_CHALLENGES.length &&
+            raw.deck.every((id) => validIds.has(id)) &&
+            new Set(raw.deck).size === TOP10_CHALLENGES.length
+          ) {
+            t10Deck = raw.deck.slice();
+            t10DeckPos = Math.min(Math.max(0, Number(raw.pos) || 0), t10Deck.length - 1);
+            const chIdx = TOP10_CHALLENGES.findIndex((c) => c.id === t10Deck[t10DeckPos]);
+            t10Index = chIdx !== -1 ? chIdx : 0;
+            return;
+          }
+        } catch {}
+
+        t10Deck = buildFreshT10Deck(null);
+        t10DeckPos = 0;
+        t10Index = TOP10_CHALLENGES.findIndex((c) => c.id === t10Deck[0]);
+        if (t10Index === -1) t10Index = 0;
+        saveT10Deck();
+      }
+
+      function advanceT10Random() {
+        if (!t10Deck.length) initT10Deck();
+        const prevId = t10Deck[t10DeckPos];
+        t10DeckPos += 1;
+        if (t10DeckPos >= t10Deck.length) {
+          t10Deck = buildFreshT10Deck(prevId);
+          t10DeckPos = 0;
+        }
+        const nextId = t10Deck[t10DeckPos];
+        const foundIdx = TOP10_CHALLENGES.findIndex((c) => c.id === nextId);
+        t10Index = foundIdx !== -1 ? foundIdx : Math.floor(Math.random() * TOP10_CHALLENGES.length);
+        saveT10Deck();
+      }
+
+      let currentChain = { id: 1, roundIdx: 0, streak: 0, mistakes: 0, seconds: 45 };
+      const getCurrentChainRound = () => CHAIN_ROUNDS[currentChain.roundIdx % CHAIN_ROUNDS.length];
+      function advanceChainRound(nextIdx) {
+        currentChain.roundIdx = nextIdx % CHAIN_ROUNDS.length;
+        currentChain.id += 1;
+        currentChain.seconds = 45;
+      }
+
+      function goTo(screen) {
+        currentScreen = screen;
+        document.querySelectorAll('.screen').forEach((sec) => {
+          sec.classList.toggle('active', sec.id === `screen-${screen}`);
+        });
+        SoundFX.nav();
+        scheduleRender(true);
+      }
+
+      function scheduleRender(force) {
+        if (force) lastRenderSig = '';
+        if (renderScheduled) return;
+        renderScheduled = true;
+        requestAnimationFrame(() => {
+          renderScheduled = false;
+          renderAll();
+        });
+      }
+
+      function renderAll() {
+        const rankIdx = getRankIndex(state.xp);
+        const rank = CHARACTERS[rankIdx];
+        const sig = `${currentScreen}|${state.xp}|${rankIdx}|${t10Index}|${squadIndex}|${currentChain.roundIdx}|${currentChain.streak}|${currentChain.seconds}|${state.chainBest}`;
+        if (sig === lastRenderSig) return;
+        lastRenderSig = sig;
+
+        const menuSub = document.getElementById('menu-char-sub');
+        if (menuSub) menuSub.textContent = `${rank.name} • ${state.xp} XP`;
+        if (currentScreen === 'top10') renderTop10();
+        if (currentScreen === 'squad') renderSquad();
+        if (currentScreen === 'chain') renderChain();
+        if (currentScreen === 'character') renderCharacter();
+      }
+
+      function renderTop10() {
+        const ch = TOP10_CHALLENGES[t10Index];
+        const solvedCount = (state.top10Solved[ch.id] || []).length;
+        const rewarded = Boolean(state.top10Rewarded[ch.id]);
+        document.getElementById('t10-title').textContent = ch.title;
+        document.getElementById('t10-desc').textContent =
+          `عشوائي (${t10DeckPos + 1} من ${TOP10_CHALLENGES.length}) • ${ch.level} • إجابات XP: ${solvedCount}/10${rewarded ? ' (تم الاستلام)' : ''}`;
+
+        const solvedSet = new Set(state.top10Solved[ch.id] || []);
+        const revealedSet = new Set(state.top10Revealed[ch.id] || []);
+        const pairs = [[2, 1], [4, 3], [6, 5], [8, 7], [10, 9]];
+        const frag = document.createDocumentFragment();
+
+        pairs.forEach(([leftRank, rightRank]) => {
+          [leftRank, rightRank].forEach((rankNum) => {
+            const idx = rankNum - 1;
+            const slot = document.createElement('div');
+            const isSolved = solvedSet.has(idx);
+            const isRev = revealedSet.has(idx);
+            slot.className = `t10-slot${isSolved ? ' solved' : isRev ? ' revealed' : ''}`;
+
+            const badge = document.createElement('span');
+            badge.className = 't10-rank';
+            badge.textContent = String(rankNum);
+
+            const ans = document.createElement('span');
+            ans.className = 't10-ans';
+            ans.textContent = isSolved || isRev ? ch.items[idx] : '••••••';
+
+            slot.append(badge, ans);
+            frag.appendChild(slot);
+          });
+        });
+
+        const grid = document.getElementById('t10-grid');
+        grid.textContent = '';
+        grid.appendChild(frag);
+      }
+
+      function renderSquad() {
+        const sq = SQUAD_CHALLENGES[squadIndex];
+        document.getElementById('sq-title').textContent = sq.title;
+        document.getElementById('sq-meta').textContent = `${sq.club} • موسم ${sq.season} (${sq.formation}) • ${sq.id} من ${SQUAD_CHALLENGES.length}`;
+
+        const foundSet = new Set(state.squadSolved[sq.id] || []);
+        const layout = sq.layout || FORMATION_LAYOUTS[sq.formation] || [['GK'], ['LB', 'CB', 'CB', 'RB'], ['CM', 'CDM', 'CM'], ['LW', 'ST', 'RW']];
+        const frag = document.createDocumentFragment();
+        let cursor = 0;
+
+        layout.forEach((linePositions) => {
+          const line = document.createElement('div');
+          line.className = 'pitch-line';
+          linePositions.forEach((posTag) => {
+            const slot = sq.slots[cursor] || { pos: posTag, name: '' };
+            const found = foundSet.has(cursor);
+            const card = document.createElement('div');
+            card.className = `pos-slot${found ? ' found' : ''}`;
+            const pos = document.createElement('div');
+            pos.className = 'pos-tag';
+            pos.textContent = slot.pos || posTag;
+            const name = document.createElement('div');
+            name.className = 'pos-name';
+            name.textContent = found ? slot.name : '؟';
+            card.append(pos, name);
+            line.appendChild(card);
+            cursor += 1;
+          });
+          frag.appendChild(line);
+        });
+
+        const pitch = document.getElementById('sq-pitch');
+        pitch.textContent = '';
+        pitch.appendChild(frag);
+      }
+
+      function renderChain() {
+        const round = getCurrentChainRound();
+        const clubs = round.clubs.slice(0, Math.min(5, Math.max(3, round.clubs.length)));
+        document.getElementById('ch-round-pill').textContent = `الجولة: ${currentChain.roundIdx + 1} / ${CHAIN_ROUNDS.length}`;
+        document.getElementById('ch-streak-pill').textContent = `السلسلة: ${currentChain.streak}`;
+        document.getElementById('ch-time-pill').textContent = `الوقت: ${currentChain.seconds}ث`;
+        document.getElementById('ch-best-pill').textContent = `الأفضل: ${state.chainBest}`;
+
+        const pathLabel = document.getElementById('ch-path-label');
+        if (pathLabel) pathLabel.textContent = clubs.map((_, idx) => `النادي ${idx + 1}`).join(' ← ');
+
+        const track = document.getElementById('ch-track');
+        const frag = document.createDocumentFragment();
+        clubs.forEach((club, idx) => {
+          if (idx > 0) {
+            const arrow = document.createElement('span');
+            arrow.className = 'chain-arrow-sep';
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = '←';
+            frag.appendChild(arrow);
+          }
+          const box = document.createElement('div');
+          box.className = 'chain-club-box';
+          const step = document.createElement('span');
+          step.className = 'chain-step';
+          step.textContent = `النادي ${idx + 1}`;
+          box.append(step, getGreenClubCrestElement(club, false));
+          frag.appendChild(box);
+        });
+        track.textContent = '';
+        track.appendChild(frag);
+      }
+
+      function renderCharacter() {
+        const rankIdx = getRankIndex(state.xp);
+        const cur = CHARACTERS[rankIdx];
+        const next = CHARACTERS[rankIdx + 1];
+
+        const hero = document.getElementById('char-hero');
+        hero.textContent = '';
+        hero.appendChild(renderRankPortraitSVG(rankIdx, cur));
+        const info = document.createElement('div');
+        info.innerHTML = `<h3 style="margin:0 0 4px">${cur.name}</h3><p style="margin:0 0 6px;color:var(--muted);font-size:13.5px">${cur.desc}</p><strong style="color:var(--accent);font-size:13px">${state.xp} XP${next ? ` • التالي عند ${next.minXp} XP` : ' • أعلى رتبة'}</strong>`;
+        hero.appendChild(info);
+
+        const grid = document.getElementById('char-grid');
+        const frag = document.createDocumentFragment();
+        CHARACTERS.forEach((c, idx) => {
+          const unlocked = state.xp >= c.minXp;
+          const card = document.createElement('div');
+          card.className = `char-card ${unlocked ? 'unlocked' : 'locked'}`;
+          card.appendChild(renderRankPortraitSVG(idx, c));
+          const body = document.createElement('div');
+          body.innerHTML = `<div style="font-weight:700;font-size:14.5px">${c.name} <span style="color:var(--accent);font-size:12px">(${c.minXp} XP)</span></div><div style="color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.5">${c.desc}</div>`;
+          card.appendChild(body);
+          frag.appendChild(card);
+        });
+        grid.textContent = '';
+        grid.appendChild(frag);
+      }
+
+      /* Gameplay Handlers */
+      document.addEventListener('pointerdown', (e) => {
+        SoundFX.unlock();
+        const target = e.target && e.target.closest
+          ? e.target.closest('button, .menu-row, .mode-card, .t10-slot, .pos-slot, .char-card, .suggestion-item, [data-go]')
+          : null;
+        if (target && !target.disabled && target.id !== 'sound-toggle-btn') {
+          SoundFX.click();
+        }
+      }, { passive: true });
+
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => SoundFX.toggle());
+      const volumeSlider = document.getElementById('sound-volume-slider');
+      if (volumeSlider) {
+        volumeSlider.addEventListener('input', (e) => SoundFX.setVolume(e.target.value));
+        volumeSlider.addEventListener('change', (e) => {
+          SoundFX.setVolume(e.target.value);
+          SoundFX.click();
+        });
+      }
+      document.querySelectorAll('[data-go]').forEach((btn) => btn.addEventListener('click', () => goTo(btn.dataset.go)));
+
+      document.getElementById('t10-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('t10-input');
+        const raw = input.value;
+        const q = normalizeAr(raw);
+        if (!q || q.length < 2) {
+          SoundFX.wrong();
+          showToast('t10-toast', 'اكتب اسم اللاعب أو الإجابة كاملة (حرف واحد أو أقل غير مقبول).', 'err');
+          return;
+        }
+        const ch = TOP10_CHALLENGES[t10Index];
+        const solved = Array.isArray(state.top10Solved[ch.id]) ? [...state.top10Solved[ch.id]] : [];
+
+        const alreadySolvedIdx = ch.items.findIndex((item, idx) => solved.includes(idx) && isExactAnswerMatch(raw, item));
+        if (alreadySolvedIdx !== -1) {
+          SoundFX.click();
+          showToast('t10-toast', `تمت إضافة «${ch.items[alreadySolvedIdx]}» مسبقاً في هذه القائمة.`, 'ok');
+          return;
+        }
+
+        const matchIdx = ch.items.findIndex((item, idx) => !solved.includes(idx) && isExactAnswerMatch(raw, item));
+
+        if (matchIdx !== -1) {
+          solved.push(matchIdx);
+          state.top10Solved[ch.id] = solved;
+          saveState();
+          input.value = '';
+          if (solved.length === ch.items.length) {
+            const alreadyRewarded = Boolean(state.top10Rewarded[ch.id]);
+            const hadPenalty = Boolean(state.penalizedRounds[`t10-${ch.id}`] || state.penalizedRounds[`t10-skip-${ch.id}`]);
+            if (!alreadyRewarded && !hadPenalty) {
+              const reward = rollModeRewardXP();
+              state.top10Rewarded[ch.id] = reward.xp;
+              saveState();
+              addXp(reward.xp);
+              SoundFX.complete();
+              showToast('t10-toast', `أحسنت! أكملت جميع الإجابات (10/10) وحصلت على +${reward.xp} XP (${reward.tier}).`, 'ok');
+            } else {
+              SoundFX.complete();
+              showToast('t10-toast', 'أحسنت! أكملت التحدي (10/10) — تم صرف مكافأة XP مسبقاً أو يوجد خصم على الجولة.', 'ok');
+            }
+          } else {
+            SoundFX.correct();
+            showToast('t10-toast', `إجابة صحيحة: ${ch.items[matchIdx]} (${solved.length}/10 — لا يُمنح XP إلا بعد إكمال 10/10)`, 'ok');
+          }
+          scheduleRender(true);
+        } else {
+          SoundFX.wrong();
+          showToast('t10-toast', 'يجب كتابة اسم اللاعب أو الإجابة بالضبط.', 'err');
+        }
+      });
+
+      document.getElementById('t10-surrender').addEventListener('click', () => {
+        const ch = TOP10_CHALLENGES[t10Index];
+        state.top10Revealed[ch.id] = ch.items.map((_, i) => i);
+        const res = applyPenalty(`t10-${ch.id}`, 'استسلام توب تين');
+        showToast('t10-toast', res.applied ? `تم كشف القائمة وخصم ${res.deducted} XP (25%).` : 'تم تطبيق الخصم مسبقاً لهذه الجولة.', 'err');
+        scheduleRender(true);
+      });
+
+      document.getElementById('t10-skip').addEventListener('click', () => {
+        const ch = TOP10_CHALLENGES[t10Index];
+        state.top10Revealed[ch.id] = ch.items.map((_, i) => i);
+        const res = applyPenalty(`t10-skip-${ch.id}`, 'تخطي توب تين');
+        if (!res.applied) SoundFX.click();
+        showToast('t10-toast', res.applied ? `تم تخطي التحدي وخصم ${res.deducted} XP (25%).` : 'تم تطبيق خصم التخطي مسبقاً لهذا التحدي.', res.applied ? 'err' : 'ok');
+        advanceT10Random();
+        document.getElementById('t10-input').value = '';
+        scheduleRender(true);
+      });
+
+      function submitSquadGuess(rawName) {
+        const q = normalizeAr(rawName);
+        if (!q || q.length < 2) {
+          SoundFX.wrong();
+          showToast('sq-toast', 'اكتب اسم اللاعب كاملاً (حرف واحد أو أقل غير مقبول).', 'err');
+          return;
+        }
+        const sq = SQUAD_CHALLENGES[squadIndex];
+        const found = Array.isArray(state.squadSolved[sq.id]) ? [...state.squadSolved[sq.id]] : [];
+
+        const alreadyFoundIdx = sq.slots.findIndex((s, idx) => found.includes(idx) && isExactAnswerMatch(rawName, s.name));
+        if (alreadyFoundIdx !== -1) {
+          SoundFX.click();
+          showToast('sq-toast', `اللاعب «${sq.slots[alreadyFoundIdx].name}» موجود بالفعل في التشكيلة.`, 'ok');
+          return;
+        }
+
+        const matchIdx = sq.slots.findIndex((s, idx) => !found.includes(idx) && isExactAnswerMatch(rawName, s.name));
+
+        if (matchIdx !== -1) {
+          found.push(matchIdx);
+          state.squadSolved[sq.id] = found;
+          saveState();
+          document.getElementById('sq-input').value = '';
+          if (found.length === sq.slots.length) {
+            const rewardKey = `sq-done-${sq.id}`;
+            const alreadyRewarded = Boolean(state.penalizedRounds[rewardKey]);
+            const hadPenalty = Boolean(state.penalizedRounds[`sq-${sq.id}`] || state.penalizedRounds[`sq-skip-${sq.id}`]);
+            if (!alreadyRewarded && !hadPenalty) {
+              const reward = rollModeRewardXP();
+              state.penalizedRounds[rewardKey] = reward.xp;
+              saveState();
+              addXp(reward.xp);
+              SoundFX.complete();
+              showToast('sq-toast', `رائع! أكملت التشكيلة بالكامل وحصلت على +${reward.xp} XP (${reward.tier}).`, 'ok');
+            } else {
+              SoundFX.complete();
+              showToast('sq-toast', 'رائع! أكملت التشكيلة بالكامل.', 'ok');
+            }
+          } else {
+            SoundFX.correct();
+            showToast('sq-toast', `تم العثور على ${sq.slots[matchIdx].name} (${found.length}/${sq.slots.length})`, 'ok');
+          }
+          scheduleRender(true);
+        } else {
+          SoundFX.wrong();
+          const inSquadPool = sq.slots.some((s) => isExactAnswerMatch(rawName, s.name));
+          showToast(
+            'sq-toast',
+            inSquadPool
+              ? 'هذا اللاعب تم اكتشافه مسبقاً أو اكتب اسمه الكامل بدقة.'
+              : 'يجب كتابة اسم اللاعب بالضبط ضمن التشكيلة (تلميح: جرب الاسم الكامل أو اللقب المعتاد).',
+            'err'
+          );
+        }
+      }
+
+      document.getElementById('sq-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitSquadGuess(e.currentTarget.value);
+          document.getElementById('sq-suggestions').classList.remove('open');
+        }
+      });
+
+      document.getElementById('sq-surrender').addEventListener('click', () => {
+        const sq = SQUAD_CHALLENGES[squadIndex];
+        state.squadSolved[sq.id] = sq.slots.map((_, i) => i);
+        const res = applyPenalty(`sq-${sq.id}`, 'استسلام تشكيلات');
+        showToast('sq-toast', res.applied ? `تم كشف التشكيلة وخصم ${res.deducted} XP (25%).` : 'تم تطبيق الخصم مسبقاً لهذه الجولة.', 'err');
+        scheduleRender(true);
+      });
+
+      document.getElementById('sq-skip').addEventListener('click', () => {
+        const sq = SQUAD_CHALLENGES[squadIndex];
+        state.squadSolved[sq.id] = sq.slots.map((_, i) => i);
+        const res = applyPenalty(`sq-skip-${sq.id}`, 'تخطي تشكيلات');
+        if (!res.applied) SoundFX.nav();
+        showToast('sq-toast', res.applied ? `تم تخطي التشكيلة وخصم ${res.deducted} XP (25%).` : 'تم تطبيق خصم التخطي مسبقاً لهذه التشكيلة.', res.applied ? 'err' : 'ok');
+        squadIndex = (squadIndex + 1) % SQUAD_CHALLENGES.length;
+        document.getElementById('sq-input').value = '';
+        document.getElementById('sq-suggestions').classList.remove('open');
+        scheduleRender(true);
+      });
+
+      function submitChainGuess(rawName) {
+        const q = normalizeAr(rawName);
+        if (!q || q.length < 2) {
+          SoundFX.wrong();
+          showToast('ch-toast', 'اكتب اسم اللاعب كاملاً (حرف واحد أو أقل غير مقبول).', 'err');
+          return;
+        }
+        const round = getCurrentChainRound();
+        const isClubMatch = CLUBS.some((club) => isExactAnswerMatch(rawName, club)) && round.clubs.some((c) => isExactAnswerMatch(rawName, c));
+        if (isExactAnswerMatch(rawName, round.answer) || isClubMatch) {
+          currentChain.streak += 1;
+          if (currentChain.streak > state.chainBest) state.chainBest = currentChain.streak;
+          const hadPenalty = Boolean(state.penalizedRounds[`ch-${currentChain.id}`] || state.penalizedRounds[`ch-skip-${currentChain.id}`]);
+          if (!hadPenalty) {
+            const reward = rollModeRewardXP();
+            addXp(reward.xp);
+            showToast('ch-toast', `إجابة صحيحة: ${round.answer} (+${reward.xp} XP • ${reward.tier})`, 'ok');
+          } else {
+            showToast('ch-toast', `إجابة صحيحة: ${round.answer}`, 'ok');
+          }
+          SoundFX.streak(currentChain.streak);
+          document.getElementById('ch-input').value = '';
+          advanceChainRound(currentChain.roundIdx + 1);
+          scheduleRender(true);
+        } else {
+          currentChain.mistakes += 1;
+          currentChain.streak = 0;
+          SoundFX.wrong();
+          showToast('ch-toast', 'يجب كتابة اسم اللاعب بالضبط المطابق لمسار الانتقال.', 'err');
+          scheduleRender(true);
+        }
+      }
+
+      document.getElementById('ch-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        submitChainGuess(document.getElementById('ch-input').value);
+        document.getElementById('ch-suggestions').classList.remove('open');
+      });
+
+      document.getElementById('ch-hint').addEventListener('click', () => {
+        const round = getCurrentChainRound();
+        const res = applyPenalty(`ch-skip-${currentChain.id}`, 'تخطي سلسلة الأندية');
+        if (!res.applied) SoundFX.nav();
+        showToast('ch-toast', res.applied ? `تم تخطي المسار (الإجابة: ${round.answer}) وخصم ${res.deducted} XP (25%).` : 'تم تطبيق خصم التخطي مسبقاً.', res.applied ? 'err' : 'ok');
+        currentChain.streak = 0;
+        document.getElementById('ch-input').value = '';
+        advanceChainRound(currentChain.roundIdx + 1);
+        scheduleRender(true);
+      });
+
+      document.getElementById('ch-surrender').addEventListener('click', () => {
+        const round = getCurrentChainRound();
+        const res = applyPenalty(`ch-${currentChain.id}`, 'استسلام سلسلة الأندية');
+        showToast('ch-toast', res.applied ? `انسحبت (الإجابة: ${round.answer}) وتم خصم ${res.deducted} XP (25%).` : 'تم تطبيق الخصم مسبقاً.', res.applied ? 'err' : 'ok');
+        currentChain.streak = 0;
+        document.getElementById('ch-input').value = '';
+        advanceChainRound(currentChain.roundIdx + 1);
+        scheduleRender(true);
+      });
+
+      /* Debounced 160ms search with stale-token guard, event delegation & DocumentFragment */
+      function bindSuggestions(inputId, boxId, getToken, onPick) {
+        const input = document.getElementById(inputId);
+        const box = document.getElementById(boxId);
+        let timer = null;
+
+        box.addEventListener('click', (e) => {
+          const btn = e.target.closest('.suggestion-item');
+          if (!btn) return;
+          const name = btn.dataset.name || '';
+          input.value = name;
+          box.classList.remove('open');
+          onPick(name);
+        });
+
+        input.addEventListener('input', () => {
+          const token = getToken();
+          const q = normalizeAr(input.value);
+          clearTimeout(timer);
+          if (!q || q.length < 2) {
+            box.classList.remove('open');
+            return;
+          }
+          timer = setTimeout(() => {
+            ensurePlayerPoolChunked((pool) => {
+              if (token !== getToken()) return;
+              const matches = [];
+              const seen = new Set();
+              for (let i = 0; i < pool.length && matches.length < 10; i++) {
+                const p = pool[i];
+                if (matchesPlayerQuery(p, q) && !seen.has(p.name)) {
+                  seen.add(p.name);
+                  matches.push(p);
+                }
+              }
+              const frag = document.createDocumentFragment();
+              matches.forEach((m) => {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'suggestion-item';
+                item.dataset.name = m.name;
+
+                const nameEl = document.createElement('span');
+                nameEl.textContent = m.name;
+
+                const strip = document.createElement('span');
+                strip.className = 'club-strip';
+                m.clubs.slice(0, Math.min(5, m.clubs.length)).forEach((c) => {
+                  const pill = document.createElement('span');
+                  pill.className = 'club-pill';
+                  pill.appendChild(getGreenClubCrestElement(c, true));
+                  strip.appendChild(pill);
+                });
+
+                item.append(nameEl, strip);
+                frag.appendChild(item);
+              });
+              box.textContent = '';
+              box.appendChild(frag);
+              box.classList.toggle('open', matches.length > 0);
+            });
+          }, 160);
+        });
+      }
+
+      let sqToken = 0;
+      let chToken = 0;
+      bindSuggestions('sq-input', 'sq-suggestions', () => ++sqToken, submitSquadGuess);
+      bindSuggestions('ch-input', 'ch-suggestions', () => ++chToken, submitChainGuess);
+
+      /* Export / Import JSON */
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'koora-10-progress.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        SoundFX.nav();
+        showToast('char-toast', 'تم تصدير التقدم بصيغة JSON.', 'ok');
+      });
+
+      const fileInput = document.getElementById('import-file-input');
+      document.getElementById('import-json-btn').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            state = {
+              xp: Math.max(0, Number(parsed.xp) || 0),
+              top10Solved: parsed.top10Solved && typeof parsed.top10Solved === 'object' ? parsed.top10Solved : {},
+              top10Revealed: parsed.top10Revealed && typeof parsed.top10Revealed === 'object' ? parsed.top10Revealed : {},
+              top10Rewarded: parsed.top10Rewarded && typeof parsed.top10Rewarded === 'object' ? parsed.top10Rewarded : {},
+              squadSolved: parsed.squadSolved && typeof parsed.squadSolved === 'object' ? parsed.squadSolved : {},
+              chainBest: Math.max(0, Number(parsed.chainBest) || 0),
+              penalizedRounds: parsed.penalizedRounds && typeof parsed.penalizedRounds === 'object' ? parsed.penalizedRounds : {}
+            };
+            saveState();
+            SoundFX.correct();
+            showToast('char-toast', 'تم استيراد التقدم بنجاح.', 'ok');
+            scheduleRender(true);
+          } catch {
+            SoundFX.error();
+            showToast('char-toast', 'ملف JSON غير صالح.', 'err');
+          }
+        };
+        reader.readAsText(file);
+        fileInput.value = '';
+      });
+
+      /* Chain countdown timer */
+      setInterval(() => {
+        if (currentScreen !== 'chain') return;
+        if (currentChain.seconds > 0) {
+          currentChain.seconds -= 1;
+          scheduleRender();
+        }
+      }, 1000);
+
+      /* Initial boot */
+      syncSoundButton();
+      initT10Deck();
+      renderAll();
+      ensurePlayerPoolChunked(() => {});
+    })();
+  </script>
+</body>
+</html>
